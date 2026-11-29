@@ -86,6 +86,8 @@ graph TB
         T3_31["Planner 工具可见性：能力目录注入与计划可执行性预检"]
         T3_32["长任务状态的一致性等级：前端投影、版本护栏与分级兜底"]
         T3_33["工具权限规则求值：deny / ask / allow 优先级与六种权限模式"]
+        T3_34["Graph Engineering 控制图：节点 / 边 / 状态与 Loop 的关系"]
+        T3_35["Skill 冲突裁决与版本治理：优先级 / 作用域 / 基线回归"]
     end
 
     subgraph Tier4["Tier 4: 协议生态与质量工程 (04.protocols-ecosystem.md)"]
@@ -111,6 +113,8 @@ graph TB
         T4_20["Streamable HTTP 响应模式选型：单 JSON 与 SSE 流的代价与取消语义"]
         T4_21["MCP tasks 扩展：长耗时工具的异步执行、轮询回填与协作式取消"]
         T4_22["自建评测集构造：维度标签、dev / holdout 切分与近重复泄漏检测"]
+        T4_23["MCP 有状态工具的显式句柄：协议无 session 下的跨调用状态"]
+        T4_24["MCP 工具契约演进与兼容：逐请求版本协商与改名 / 语义变更"]
     end
 
     subgraph Tier5["Tier 5: 端侧推理与底层运行机制 (05.runtime-internals.md)"]
@@ -252,6 +256,8 @@ graph TB
 - `{#p1-planner-executor-tool-visibility}`：Planner 不知道执行层有哪些工具，怎么制定出真正能执行的计划？
 - `{#p1-agent-async-status-consistency-levels}`：Agent 长任务在前端显示的状态和服务端真实状态可能对不上，一致性等级该怎么定，各级又要怎么兜底？
 - `{#p1-claude-code-permission-modes-rule-precedence}`：Agent 执行高风险工具时，权限规则该按什么顺序判定？deny / ask / allow 的优先级和权限模式怎么设计？
+- `{#p1-graph-engineering-control-graph-vs-knowledge-graph}`：面试官问「Graph Engineering」，他到底在问什么？它和 GraphRAG 的图是一回事吗？
+- `{#p1-skill-conflict-arbitration-and-version-governance}`：团队里攒了三十个 Skill，两个 Skill 的规则打架了，Agent 该听谁的？Skill 改了一版怎么证明它没变差？
 
 ### [04. 协议生态与质量工程 (Protocols & Ecosystem)](./04.protocols-ecosystem.md)
 - `{#p0-mcp-protocol-frontend}`：Model Context Protocol (MCP) 协议在前端是如何工作的？它与传统 Function Calling 有什么区别？
@@ -276,6 +282,8 @@ graph TB
 - `{#p1-mcp-streaming-vs-full-response-tradeoff}`：MCP 服务端该返回完整 JSON 还是 SSE 流，这个选择在高并发下分别要付出什么代价？
 - `{#p1-mcp-tasks-async-tool-execution}`：工具调用是同步的，那慢服务怎么调？MCP 的 tasks 扩展给出了什么答案？
 - `{#p1-agent-eval-set-construction-overfitting}`：自建 Agent 评测集该怎么造？数据集从哪来、怎么切分，为什么对着评测集调优会让分数虚高？
+- `{#p1-mcp-stateful-tools-explicit-handle}`：MCP Server 要跨多次工具调用保持状态，设计者说「协议里没有 session」，那状态该放哪儿？
+- `{#p1-mcp-tool-contract-evolution-compatibility}`：MCP Server 升级了工具定义，老客户端还在跑，这时怎么保证不炸？工具改了名模型还能找得到吗？
 
 ### [05. 端侧推理与底层运行机制 (Runtime & Internals)](./05.runtime-internals.md)
 - `{#p1-browser-webgpu-llm}`：浏览器端侧如何运行轻量大模型？WebGPU 与 Transformers.js / WebLLM 的底层推理机制是什么？
