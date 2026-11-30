@@ -894,6 +894,17 @@ git push origin feature/question-bank-refresh
 > - ⚠️ **「墓碑 / 软删」不是 Milvus 官方能力**：官方 `Delete Entities` 页给的是**按过滤条件或主键删除实体**（物理删除路径）。**墓碑（先写标记让读路径立刻不可见、存储侧异步回收）是应用侧自建模式**，答题时**必须区分这两者**，否则会把自家设计说成厂商特性。
 > - 配套：**取 milvus 官方文档的快捷路径**——`milvus.io/docs/<page>.md` 这个 `.md` 后缀会返回纯文本（`manage-aliases.md` 返回 200 / 21KB），而**不带 `.md` 的 `/docs/manage-aliases` 返回 404**；若网页版是 JS 渲染取不到正文，就去 `milvus-io/milvus-docs` 仓里按 `site/en/...` 路径取原始 md。
 
+> **坑 110（GitHub Pages 会间歇性返回 503，把懒加载 chunk 打成 Docusaurus errorBoundary——curl 校验全绿，但页面上的整块图不渲染）**：2026-12-01 实测：部署**完全成功**（`gh-pages` 已前进、Pages workflow `success`、`last-modified` 已更新、4 个新锚点全部 grep 命中、索引页 4 条也全命中），但浏览器打开 `/docs/ai/` 时「知识架构与认知演进全景图」标题下**整块空白**。诊断三步：
+> - **DOM 侧**：`svg` 只有 10 个且**全是图标**、`pre` 为 0、`details` 为 0 → mermaid 根本没渲染；顺着 `h2` 找下一个兄弟元素，得到 `<div class="errorBoundaryFallback_UEDF"><p>Loading chunk 9794 failed. (error: .../assets/js/9794.45d5cbe7.js)</p><button>重试</button></div>`。
+> - **network 侧**：该 chunk 请求 `status: 503`、`mimeType: text/html`、`failureReason: net::ERR_ABORTED`——**服务端返回了 HTML 错误页而不是 JS**。
+> - **对照**：`curl` 同一个 chunk 是 200（302 字节）→ **间歇性**；reload 一次即恢复正常，mermaid 图正常渲染，4 个新节点文本全在 SVG 里。
+> - **做法**：**不要重部署、不要重推**（产物没问题，重推只会再撞一次 503 窗口）；处置就是 **reload**，用户侧刷新页面即可。诊断顺序固定为 `query kind=network` 看 chunk 状态 → `run_script` 搜 `errorBoundaryFallback` → reload 复测。
+> - ⚠️ **curl 校验查不出这类问题**：正文与索引是 **SSR** 的，HTML 里锚点都在；而 mermaid 图是**客户端渲染**的，**节点标题根本不进 HTML**（在懒加载 JS chunk 里）。→ **凡是本轮改动里含 mermaid 图，验收必须用浏览器实测渲染结果，不能只 grep HTML**；想在 HTML 里找节点标题是找不到的，要去 grep `assets/js/<chunk>.<hash>.js`。
+
+> **坑 111（`gh-pages` 每次部署都是 orphan 单 commit，拿 git 历史做「上一版 vs 本版」对照是不可能的）**：2026-12-01 实测：`scripts/deploy.sh` 在 `build/` 目录里 `git init` 后 `git push -f ... HEAD:gh-pages` → **gh-pages 分支永远只有 1 个 commit**，每次部署覆盖历史。`git log --oneline -3 origin/gh-pages` 只有 1 条；`git fetch origin gh-pages --depth=50` 也只有 1 条（远端本身是浅历史）；`gh api repos/<o>/<r>/commits?sha=gh-pages&per_page=3` 同样只有 1 条。**推论：想确认「这次部署带没带新内容、是不是上一版的内容」，不能用 git 历史对照**。
+> - **可用的替代对照法**：① **本地 build 产物 vs 线上 HTML 逐字节比**（`cmp build/docs/<x>/index.html <(curl -sL "<线上URL>?cb=$RANDOM")`，本轮两者**字节数完全相同**，即证明部署忠实）；② **chunk 文件名 hash 对照**（本地 `build/assets/js/<chunk>.<hash>.js` 的同名文件在线上存在且 hash 一致）；③ **`deployment-meta.json`**（在**站点根目录** `/web-interview/deployment-meta.json`，可直接 curl）里的 `sourceCommit` 对照 `origin/main` HEAD——这是最权威的「部署的是哪个 commit」。
+> - **附带**：`deployment-meta.json` 是 `deploy.sh` 写的、**不在 git 仓库里**，别指望能在工作区找到它；要查就查线上。
+
 
 ---
 
