@@ -115,6 +115,8 @@ graph TB
         T4_22["自建评测集构造：维度标签、dev / holdout 切分与近重复泄漏检测"]
         T4_23["MCP 有状态工具的显式句柄：协议无 session 下的跨调用状态"]
         T4_24["MCP 工具契约演进与兼容：逐请求版本协商与改名 / 语义变更"]
+        T4_25["Code Review Agent 的指标可信度：分母口径、Cohen's Kappa 与基率悖论"]
+        T4_26["工具选择漏斗分层度量：召回 / 选型 / 参数 / 任务四层归因"]
     end
 
     subgraph Tier5["Tier 5: 端侧推理与底层运行机制 (05.runtime-internals.md)"]
@@ -151,6 +153,8 @@ graph TB
         T5_31["MoE 推理部署：EP 与 TP 的切分、Prefill/Decode 粒度差与冗余专家"]
         T5_32["LightRAG 双层图谱检索与增量更新：与 GraphRAG 的路线差异"]
         T5_33["多跳检索：迭代检索的桥实体选择与查询分解"]
+        T5_34["检索模型的非对称编码：短 query 与长 chunk 的可比性与分桶评测"]
+        T5_35["向量索引版本切换与墓碑删除：原子换代与派生层失效传播"]
     end
 
     subgraph Tier6["Practical Capstone: 白板手写实战 (coding.md)"]
@@ -284,6 +288,8 @@ graph TB
 - `{#p1-agent-eval-set-construction-overfitting}`：自建 Agent 评测集该怎么造？数据集从哪来、怎么切分，为什么对着评测集调优会让分数虚高？
 - `{#p1-mcp-stateful-tools-explicit-handle}`：MCP Server 要跨多次工具调用保持状态，设计者说「协议里没有 session」，那状态该放哪儿？
 - `{#p1-mcp-tool-contract-evolution-compatibility}`：MCP Server 升级了工具定义，老客户端还在跑，这时怎么保证不炸？工具改了名模型还能找得到吗？
+- `{#p1-code-review-agent-metric-credibility}`：Code Review Agent 的准确率是 43.8%，这个数字能信吗？团队里换个人标，结果会不会对不上？
+- `{#p1-tool-selection-funnel-metrics}`：Agent 接了上千个工具，怎么知道它每次都挑对了那个？只看最终任务成功率，能定位是哪一环出了问题吗？
 
 ### [05. 端侧推理与底层运行机制 (Runtime & Internals)](./05.runtime-internals.md)
 - `{#p1-browser-webgpu-llm}`：浏览器端侧如何运行轻量大模型？WebGPU 与 Transformers.js / WebLLM 的底层推理机制是什么？
@@ -319,6 +325,8 @@ graph TB
 - `{#p1-moe-ep-tp-prefill-decode-deployment}`：MoE 模型上线时，专家并行（EP）和张量并行（TP）该怎么切？为什么预填充和解码的切法差一个量级？
 - `{#p1-lightrag-dual-layer-incremental-graph-rag}`：LightRAG 和 GraphRAG 有什么区别？双层图谱与增量更新解决了什么？
 - `{#p1-rag-multi-hop-iterative-retrieval}`：RAG 遇到「A 公司的 CEO 毕业院校是哪所」这种依赖型问题，召回不到答案时该怎么办？多跳检索和查询分解怎么设计？
+- `{#p1-short-query-long-chunk-asymmetric-embedding}`：用户只输入了五个字，而文档块有两百字，这两种文本的向量能直接拿来比吗？
+- `{#p1-vector-index-version-switch-tombstone}`：知识库里的文档改版了，旧向量什么时候失效？直接删掉重建，线上查询会读到一半新一半旧的数据吗？
 
 ### [实战白板与综合手写 (Coding Practice)](./coding.md)
 - `{#p0-coding-agent-loop}`：手写实现一个包含工具调用与终止条件的最小 Agent 运行时循环（Agent Loop）？

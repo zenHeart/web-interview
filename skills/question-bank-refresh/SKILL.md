@@ -869,6 +869,32 @@ git push origin feature/question-bank-refresh
 > **坑 104（从 `origin/main` 开分支时 upstream 会被自动设成 `main`，裸 `git push` 会直推 main、绕过 PR）**：2026-11-30 实测：`git checkout -b feature/xxx origin/main` 之后，`git rev-parse --abbrev-ref @{u}` 返回 **`origin/main`**（Git 记住了起点分支）。此时裸 `git push` 的 refspec 是 `HEAD:refs/heads/main`——**当天工作会直接被推到 main**。**做法**：push 一律写显式 refspec `git push origin HEAD:refs/heads/<branch>`，push 成功后用 `-u` 把 upstream 改到自己的分支；**推之前先 `git config --get branch.<name>.merge` 看一眼**。
 
 
+> **坑 105（`llm-master` 的 `company/` 子目录与「顶层 FAQ」是两种题型，抽取前必须先判型——frontmatter 有 `faq:` 就抽 faq，没有再按坑 72 抽正文）**：2026-12-01 实测，`llm-master` 的 `docs/interview/llm/` **顶层 29 个文件早已反复开采**，但其下**还有 `company/` 子目录（10 个文件）此前从未被任何一轮取用**，内容是快手 / 米哈游 / 理想 / 百度 / 美团等公司的 Agent 面试记录（含「MCP 与 Function Calling 的边界？」「三五个字的 Query 怎么和一两百字的 Chunk 比较？」「知识库更新后，旧向量如何失效？」等一线问法）。**列目录要用 GitHub Contents API 把子目录也列出来**（`curl -sL "https://api.github.com/repos/youngyangyang04/llm-master/contents/docs/interview/llm/company"` 返回带 `size` 的清单），**不要照着已知文件名清单下载**。
+> - **两种题型必须分开抽**：这批 `company/` 文件的 frontmatter 带 **`faq:` 列表**（形如 `  - q: "问题？"` / `    a: "答案"`），**一条正则就能抽干净**（`re.findall(r'^\s*-\s*q:\s*["\'](.+?)["\']\s*$', t, re.M)`）；而**顶层那批文件没有 `faq:`**、问句散落在正文引号块与「面试官问：」行里，得走坑 72 的正文抽取。**判型顺序：先看 frontmatter 有没有 `faq:` → 有就抽 faq → 没有再抽正文**。**顺序反了会得到 0 条**（坑 92 的延续）。
+> - 附带：**FAQ 的 `a` 字段本身就是答案要点**，可直接作为答案骨架的对照，但**它只是「一句话参考答案」，不足以支撑一道题的完整答案**——仍需回 L0 补机制细节。
+
+> **坑 106（写「标注一致性」类题时，`p_e = 1` 的退化情形必须报「未定义」——把 0/0 写成 1.0 是把「没有信息」说成「完美一致」）**：2026-12-01 实测，写 Code Review Agent 的指标可信度题时发现：**Cohen's Kappa 的公式 `kappa = (p_o - p_e) / (1 - p_e)` 在 `p_e = 1` 时是 `0/0`，Kappa 在数学上未定义**——触发条件是「某个子集里标注者只用过一个类别」（例如分层报告时「全判没问题」的那部分）。**典型错误写法是 `kappa = pe === 1 ? 1 : ...`**，它会把这个子集报成「Kappa = 1.0，几乎完全一致」，而实际上**该子集根本没提供任何一致性信息**。
+> - **正确做法**：函数返回 `{ value: number | null; po; pe; degenerate }`，**`p_e === 1` 时 `value` 返回 `null`**，分层报告里如实写「未定义」而不是填 1.0。
+> - **第二个必须写进答案的边界：基率悖论**。正例稀疏时（Code Review 场景里大部分代码本来就没问题），**裸一致率 `p_o` 会高得离谱而 Kappa 接近 0**——2026-12-01 实测一组：100 条样本、1 条真有问题、两人仅在一处分歧，**`p_o = 0.97` 而 `kappa = -0.01`**。所以**只报裸一致率会得出「标注质量极好」的错误结论**，答题时必须点出这一层。
+> - **配套**：这类题的 L0 取证走 **Crossref API** 核论文元数据（`https://api.crossref.org/works/10.1177/001316446002000104` → 直接拿到 title / author / container-title / 卷期页码），**比翻期刊站快且不会撞反爬**。
+
+> **坑 107（候选考点里「用了某个统计量」的题，先用「构造一组数据把这个统计量跑出来」验证，再决定答案里写什么——本轮实测两次踩中）**：2026-12-01 写「Code Review Agent 指标可信度」与「工具选择漏斗」两题时，**两段示例代码都各有一个 bug，是靠实跑才暴露的**：
+> - **Kappa 实现**：初版把 `p_e === 1` 直接返回 `1`，且**没意识到「基率悖论」要构造什么数据才能复现**——第一次构造的夹具（1 正例 + 9 负例、全部判对）**跑出来 Kappa = 1.0**，看起来「悖论不成立」，差点把这个结论删掉。**重新构造（100 条、1 条真阳性、标注者错标 2 条）才跑出 `p_o = 0.97` / `kappa = -0.01`** 的正确形态。**教训：写「某个效应会怎样」的断言前，先造一组「能触发该效应」的数据并把数字跑出来**，否则你验的是「我的夹具构对了吗」而不是「这个效应存在吗」。
+> - **漏斗实现**：初版把「召回率」的分母写成了 `c.relevantTools.reduce(...)`，但 `c` 是**循环变量**——出了循环就是未定义，**TypeScript 编译期不报错、运行期才炸**；同时把「选型准确率」的分母写成了「候选集非空的任务数」，**把「没召回到」的任务也算进了分母**，会**人为拉低选型准确率、把锅甩给模型**（正确分母是「召回到相关工具的任务数」）；另外 `ceiling` 初版乘了任务层，变成 `r × p × a × t`（恒 ≤ 实际值，失去「上限」含义），应为 `r × p × a`。
+> - **纪律**（与坑 81 / 84 / 103 同源，但这次是**统计量**不是业务逻辑）：**答案里出现的任何公式、比率、统计量，都要构造至少两组夹具实跑一遍**——一组「正常」、一组「触发边界/退化」，并把跑出来的数字直接写进答案正文。**lint / spec-audit / build 对统计量的语义零检查**。
+
+> **坑 108（本仓库的「短 query 召回差」有官方口径可引，不必自拟判据——但两家的措辞不同，不能混写成一句）**：2026-12-01 写「短 query 与长 chunk 能否直接比较」时核到两个一手出处：
+> - **E5**（`huggingface.co/intfloat/multilingual-e5-large`）模型卡原文：**"Each input text should start with \"query: \" or \"passage: \", even for non-English texts."**——论文为 **arXiv:2212.03533**（2022-12-07）。
+> - **BGE 中文**（`huggingface.co/BAAI/bge-large-zh-v1.5`）模型卡把检索任务**显式命名**为 **`s2p`（short query to long passage）**，并写明 **s2p 任务建议用 `encode_queries()`（自动给每条 query 加指令「为这个句子生成表示以用于检索相关文章：」），corpus 侧用 `encode()` / `encode_corpus()`、不加指令**。
+> - ⚠️ **两家措辞不同**：E5 是「**两侧都加前缀**」，BGE 是「**只在 query 侧加指令**」。**写成「检索模型都在 query 侧加前缀」是错的**；正确表述是「**两侧的输入约定必须按模型官方口径走，且主流检索模型普遍对 query 侧与 passage 侧做非对称处理**」。
+> - 配套取证：**模型卡是这类「某个模型怎么用」的最省事一手来源**（`curl -sL "https://huggingface.co/<org>/<model>/raw/main/README.md" | grep -iE "query:|passage:|instruction"`），**不必去翻论文全文**。
+
+> **坑 109（向量索引的「原子切换」有官方口径可引，但「墓碑 / 软删」是应用侧自建模式——两者必须分开写）**：2026-12-01 写「知识库更新后旧向量何时失效」时核到 **Milvus 官方 `Manage Aliases` 文档**（`milvus.io/docs/manage-aliases.md`；原始 md 在 `github.com/milvus-io/milvus-docs` 的 `site/en/userGuide/collections/manage-aliases.md`）：
+> - 官方原文：alias 是 **collection 的「二级可变名字」**，作用是**把客户端与物理 collection 名解耦**，从而**不改应用代码即可在 collection 之间动态切换**；三步工作流 = **建新 collection → 灌数据并建索引 → 原子地把 alias 重新指向新 collection**，应用始终查同一个 alias 名、**零停机**，官方明确其用途含 **blue-green 部署**。官方还列出三条性质：**一个 collection 可有多个 alias / 一个 alias 同时只指向一个 collection / 请求先按名字找 collection，找不到再按 alias 解析**。
+> - ⚠️ **「墓碑 / 软删」不是 Milvus 官方能力**：官方 `Delete Entities` 页给的是**按过滤条件或主键删除实体**（物理删除路径）。**墓碑（先写标记让读路径立刻不可见、存储侧异步回收）是应用侧自建模式**，答题时**必须区分这两者**，否则会把自家设计说成厂商特性。
+> - 配套：**取 milvus 官方文档的快捷路径**——`milvus.io/docs/<page>.md` 这个 `.md` 后缀会返回纯文本（`manage-aliases.md` 返回 200 / 21KB），而**不带 `.md` 的 `/docs/manage-aliases` 返回 404**；若网页版是 JS 渲染取不到正文，就去 `milvus-io/milvus-docs` 仓里按 `site/en/...` 路径取原始 md。
+
+
 ---
 
 ## 8. 复盘（每轮结束必做）
