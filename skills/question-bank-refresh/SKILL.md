@@ -933,6 +933,23 @@ git push origin feature/question-bank-refresh
 > - 纪律：**示例代码写完后，先跑一遍「两种实现的结果是否不同」**——不同才说明示例成立；相同就是**夹具没构出差异**（多半是可见项太少或分数分布没拉开）。这与坑 107 是同一条纪律的**对照版**：坑 107 是「造一组数据证明效应存在」，本条是「造一组数据证明两种做法有差别」。
 > - 附带：**夹具里把「边界变量」也显式测一遍**（如无权限主体 → 空集、组授权 → 精确命中），否则示例只覆盖主干路径。
 
+> **坑 116（mermaid v10+ 用 `foreignObject` 渲染节点标签，`svg text` 恒为 0——查文本会误判「图没渲染」；节点 ID 也不在可见文本里）**：2026-12-02 实测：在 `https://blog.zenheart.site/web-interview/docs/ai/` 上，全景图**其实渲染得完全正常**，但用最直观的查法全部报「没渲染」：
+> - `document.querySelectorAll('svg text').length` → **0**
+> - `document.querySelectorAll('text').length` → **0**
+> - `document.body.innerText.includes('T3_36')` → **false**
+> - **真实渲染形态**：节点标签是 `<foreignObject>` 里的 HTML div（本轮 143 个 `foreignObject` / 136 个 `g.node`）；节点 ID（如 `T3_36`）**从不出现在可见文本里**，只作为 `g.node` 的 `id` 属性，形如 `mermaid-svg-539429-flowchart-T3_36-68`。
+> - **正确查法**（浏览器内 evaluate，坑 110 的续集）：
+> ```js
+> const svg = document.querySelector('.docusaurus-mermaid-container').querySelector('svg');
+> // 节点 ID 走 id 属性
+> Array.from(svg.querySelectorAll('g.node')).filter(n => (n.id || '').includes('T3_36'));
+> // 标签文本走 foreignObject
+> Array.from(svg.querySelectorAll('foreignObject'))
+>   .map(f => (f.textContent || '').replace(/\s+/g, ' ').trim());
+> ```
+> - **与坑 110 的关系（重要）**：坑 110 是「**真没渲染**」（Pages 间歇 503 → chunk 加载失败 → errorBoundary），本坑是「**渲染了但查不到文本**」。两者症状相似、结论相反，**必须用「`g.node` 计数 + `foreignObject` 标签命中」双重判据区分**，**绝不能只凭 `svg text` 为 0 就判失败**——本轮就差点误判成「第二次部署把图打挂了」。
+> - 附带：`document.body.innerText` 也**不含** `foreignObject` 里的标签（innerText 只取可见排版文本），所以「页面里搜不到节点 ID」**不能**作为未渲染的证据。
+
 ---
 
 ## 8. 复盘（每轮结束必做）
