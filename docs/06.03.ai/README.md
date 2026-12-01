@@ -88,6 +88,7 @@ graph TB
         T3_33["工具权限规则求值：deny / ask / allow 优先级与六种权限模式"]
         T3_34["Graph Engineering 控制图：节点 / 边 / 状态与 Loop 的关系"]
         T3_35["Skill 冲突裁决与版本治理：优先级 / 作用域 / 基线回归"]
+        T3_36["Agent 安全评测集：攻击面枚举、硬门禁与发布判据"]
     end
 
     subgraph Tier4["Tier 4: 协议生态与质量工程 (04.protocols-ecosystem.md)"]
@@ -117,6 +118,7 @@ graph TB
         T4_24["MCP 工具契约演进与兼容：逐请求版本协商与改名 / 语义变更"]
         T4_25["Code Review Agent 的指标可信度：分母口径、Cohen's Kappa 与基率悖论"]
         T4_26["工具选择漏斗分层度量：召回 / 选型 / 参数 / 任务四层归因"]
+        T4_27["代码 Agent 补丁的 base commit 锚定与三方合并：漂移下的落地与门禁"]
     end
 
     subgraph Tier5["Tier 5: 端侧推理与底层运行机制 (05.runtime-internals.md)"]
@@ -155,6 +157,7 @@ graph TB
         T5_33["多跳检索：迭代检索的桥实体选择与查询分解"]
         T5_34["检索模型的非对称编码：短 query 与长 chunk 的可比性与分桶评测"]
         T5_35["向量索引版本切换与墓碑删除：原子换代与派生层失效传播"]
+        T5_36["RAG 文档级访问控制：权限感知检索、默认拒绝与多租户隔离粒度"]
     end
 
     subgraph Tier6["Practical Capstone: 白板手写实战 (coding.md)"]
