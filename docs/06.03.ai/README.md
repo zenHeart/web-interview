@@ -262,6 +262,7 @@ graph TB
 - `{#p1-claude-code-permission-modes-rule-precedence}`：Agent 执行高风险工具时，权限规则该按什么顺序判定？deny / ask / allow 的优先级和权限模式怎么设计？
 - `{#p1-graph-engineering-control-graph-vs-knowledge-graph}`：面试官问「Graph Engineering」，他到底在问什么？它和 GraphRAG 的图是一回事吗？
 - `{#p1-skill-conflict-arbitration-and-version-governance}`：团队里攒了三十个 Skill，两个 Skill 的规则打架了，Agent 该听谁的？Skill 改了一版怎么证明它没变差？
+- `{#p1-agent-security-eval-set-release-gate}`：Agent 上线前的安全评测集该怎么设计？只测「忽略之前指令」这类样本够吗？
 
 ### [04. 协议生态与质量工程 (Protocols & Ecosystem)](./04.protocols-ecosystem.md)
 - `{#p0-mcp-protocol-frontend}`：Model Context Protocol (MCP) 协议在前端是如何工作的？它与传统 Function Calling 有什么区别？
@@ -290,6 +291,7 @@ graph TB
 - `{#p1-mcp-tool-contract-evolution-compatibility}`：MCP Server 升级了工具定义，老客户端还在跑，这时怎么保证不炸？工具改了名模型还能找得到吗？
 - `{#p1-code-review-agent-metric-credibility}`：Code Review Agent 的准确率是 43.8%，这个数字能信吗？团队里换个人标，结果会不会对不上？
 - `{#p1-tool-selection-funnel-metrics}`：Agent 接了上千个工具，怎么知道它每次都挑对了那个？只看最终任务成功率，能定位是哪一环出了问题吗？
+- `{#p1-coding-agent-patch-base-commit-merge}`：代码 Agent 生成的补丁落到目标分支时，遇上「打补丁之后目标分支又变了」怎么办？
 
 ### [05. 端侧推理与底层运行机制 (Runtime & Internals)](./05.runtime-internals.md)
 - `{#p1-browser-webgpu-llm}`：浏览器端侧如何运行轻量大模型？WebGPU 与 Transformers.js / WebLLM 的底层推理机制是什么？
@@ -327,6 +329,7 @@ graph TB
 - `{#p1-rag-multi-hop-iterative-retrieval}`：RAG 遇到「A 公司的 CEO 毕业院校是哪所」这种依赖型问题，召回不到答案时该怎么办？多跳检索和查询分解怎么设计？
 - `{#p1-short-query-long-chunk-asymmetric-embedding}`：用户只输入了五个字，而文档块有两百字，这两种文本的向量能直接拿来比吗？
 - `{#p1-vector-index-version-switch-tombstone}`：知识库里的文档改版了，旧向量什么时候失效？直接删掉重建，线上查询会读到一半新一半旧的数据吗？
+- `{#p1-rag-permission-aware-retrieval-access-control}`：RAG 知识库要按人隔离，权限过滤该放在哪一层？让模型自己在提示词里注意别越权行不行？
 
 ### [实战白板与综合手写 (Coding Practice)](./coding.md)
 - `{#p0-coding-agent-loop}`：手写实现一个包含工具调用与终止条件的最小 Agent 运行时循环（Agent Loop）？

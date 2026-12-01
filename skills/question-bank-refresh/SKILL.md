@@ -906,6 +906,33 @@ git push origin feature/question-bank-refresh
 > - **附带**：`deployment-meta.json` 是 `deploy.sh` 写的、**不在 git 仓库里**，别指望能在工作区找到它；要查就查线上。
 
 
+> **坑 112（牛客搜索页的链接有两种形态并存，只抓 `/feed/main/detail/` 会漏掉一半结果）**：2026-12-02 实测：牛客搜索页的结果链接**同时存在两种形态**——`/feed/main/detail/<32 位 hex>?sourceSSR=search`（feed 帖，内容容器 `id="feed-dynamic-content-<id>"`，标题锚点 class `tw-cursor-pointer dy`）与 `/discuss/<15~25 位数字>?sourceSSR=search`（创作/文章帖，内容容器 `id="feed-post-content-<id>"`，标题锚点 class `tw-cursor-pointer po`）。**坑 63 记的「用 feed/main/detail 而不是 discuss」是「抓单个帖 URL」时的结论；搜索页的枚举两种都有。**
+> - 实测反例：同一关键词下页面 `/feed/main/detail/` 出现 **0 次**、`/discuss/` 出现 **40 次**——只按前者抽会得到「0 条结果」的假象，而**页面体积正常（253KB）、标题正常（「…-搜索结果-牛客网」），不会被字节数门槛拦下**。
+> - 修法：**按 id 集合判空，不按锚点 class 判空**——先 `re.findall(r'/feed/main/detail/([0-9a-f]{16,40})', t)` **加** `re.findall(r'/discuss/(\d{15,25})', t)` 去重，再**逐 id 就近取**（标题 = 含该 id 的第一个 `<a>` 的文本；预览 = `id="feed-(dynamic|post)-content-<id>"` 块内的 `class="placeholder-text"`）。
+> - 附带：`/discuss/` 帖**抓正文**时仍应优先试 `feed/main/detail/<id>` 形式（坑 63）——**「搜索页怎么枚举」与「抓单帖用哪个 URL」是两件事**。
+
+> **坑 113（`llm-master` 的 `faq:` 列表有两种引号形态，只按带引号抽会静默返回 0 条）**：2026-12-02 实测：坑 92 / 105 记的 frontmatter FAQ 格式是 `- q: "问题？"`（**带引号**），但 `company/` 目录里**有一批文件是不带引号**的：
+> ```yaml
+> faq:
+>   - q: 用大模型做意图分类，就能算完整Agent吗？
+>     a: 不一定。如果只是输入Query、输出类别，再进入预先定义的流程，更准确地说是分类器或路由节点。
+> ```
+> 只按 `^\s*-\s*q:\s*["\'](.+?)["\']\s*$` 抽，这批文件**返回 0 条**——而按坑 59 的纪律「0 命中要先打印前 30 行看格式」，打印出来**明明白白有 faq**，只是没有引号。
+> - 修法：正则去掉引号强制，改为 `^\s*-\s*q:\s*(.+?)\s*$` 再**手工剥掉可能存在的首尾引号**。
+> - **判型顺序不变**：先判 frontmatter 有没有 `faq:` → 有就抽 faq（**两种引号形态都要认**）→ 没有再按坑 72 抽正文。**判型对了但正则窄了，一样会静默返回 0 条**——坑 59 的「0 命中先打印原文」纪律在这里救了一次。
+
+> **坑 114（`genai.owasp.org` 的风险条目 URL 带年份后缀，只有 LLM01 例外——按 `llm0N-<name>` 猜会 404）**：2026-12-02 实测：`https://genai.owasp.org/llmrisk/llm01-prompt-injection/` 能开，但 `llm02-sensitive-information-disclosure`、`llm06-excessive-agency`、`llm08-vector-and-embedding-weaknesses` 全部 **404**（**返回的 404 页体积也有 259KB，光看体积会误判**）。真实 slug 是：**LLM01 之外的条目都带年份**——`llm022025-sensitive-information-disclosure`、`llm032025-supply-chain`、`llm042025-data-and-model-poisoning`、`llm062025-excessive-agency`、`llm082025-vector-and-embedding-weaknesses`、`llm102025-unbounded-consumption`。
+> - **取法不要猜**：从一个已知能开的页面里把全站链接抓出来再筛：
+> ```bash
+> curl -sL "https://genai.owasp.org/llmrisk/llm01-prompt-injection/" \
+>   | grep -oE 'https://genai\.owasp\.org/llmrisk/[a-z0-9-]+/' | sort -u
+> ```
+> - 另一条更省事的通道：**OWASP 官方仓的原始 md**——`https://raw.githubusercontent.com/OWASP/www-project-top-10-for-large-language-model-applications/main/2_0_vulns/<文件名>.md`（文件名如 `LLM01_PromptInjection.md`、`LLM08_VectorAndEmbeddingWeaknesses.md`），**内容与站点一致但没有 JS 噪音**，取条目名与缓解清单用 raw 更稳。
+
+> **坑 115（写「A 做法不如 B 做法」的示例时，夹具必须先验证两种实现结果不同，否则示例证明不了任何事）**：2026-12-02 实测：写「检索后过滤 vs 检索前过滤」的对比示例时，第一版夹具里**恰好只有 1 个块对当前用户可见**，于是两种实现**都返回同一条**——示例看起来跑通了，却**没有证明任何差异**，等于白写。改夹具（**6 个更高分的无权块 + 3 个有权块**）后差异才显现：topK 取 3 时后过滤 **0 条**、前过滤 **3 条**。
+> - 纪律：**示例代码写完后，先跑一遍「两种实现的结果是否不同」**——不同才说明示例成立；相同就是**夹具没构出差异**（多半是可见项太少或分数分布没拉开）。这与坑 107 是同一条纪律的**对照版**：坑 107 是「造一组数据证明效应存在」，本条是「造一组数据证明两种做法有差别」。
+> - 附带：**夹具里把「边界变量」也显式测一遍**（如无权限主体 → 空集、组授权 → 精确命中），否则示例只覆盖主干路径。
+
 ---
 
 ## 8. 复盘（每轮结束必做）
