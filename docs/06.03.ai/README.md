@@ -50,6 +50,7 @@ graph TB
         T2_4["多轮复杂分支会话树状态机 (Branch Tree / 时光旅行 / 撤销重试)"]
         T2_5["流式并发打断：排队、打断与最终渲染顺序保证"]
         T2_6["流式 ASR 的临时结果与最终结果：稳定前缀渲染"]
+        T2_7["流式背压与流控：SSE 无背压通道、有界缓冲与语义边界切分"]
     end
 
     subgraph Tier3["Tier 3: 智能体工程与前端载体 (03.agent-engineering.md)"]
@@ -119,6 +120,8 @@ graph TB
         T4_25["Code Review Agent 的指标可信度：分母口径、Cohen's Kappa 与基率悖论"]
         T4_26["工具选择漏斗分层度量：召回 / 选型 / 参数 / 任务四层归因"]
         T4_27["代码 Agent 补丁的 base commit 锚定与三方合并：漂移下的落地与门禁"]
+        T4_28["RAG 检索侧指标口径：Context Precision 与 Context Recall 的覆盖与排序"]
+        T4_29["AI 代码审查的合并判定：severity 分级、check run 结论与人工门禁不可替代"]
     end
 
     subgraph Tier5["Tier 5: 端侧推理与底层运行机制 (05.runtime-internals.md)"]
@@ -228,6 +231,7 @@ graph TB
 - `{#p1-ai-chat-tree-state}`：在大模型多轮分支对话交互中，复杂会话树状态机与撤销重试是如何设计的？
 - `{#p0-streaming-concurrent-request-interrupt}`：流式回复还没输出完，用户又发来一条新消息，前端怎么打断、怎么排队、怎么保证最终渲染顺序？
 - `{#p1-streaming-asr-partial-final}`：流式语音转写里，临时结果和最终结果有什么区别？前端怎么渲染才不会一直抖？
+- `{#p1-sse-streaming-backpressure-flow-control}`：模型生成得比用户看得快，SSE 流式响应该怎么背压？下游读得慢时数据堆在哪？
 
 ### [03. 智能体工程与前端载体 (Agent Engineering & Harness)](./03.agent-engineering.md)
 - `{#p0-what-is-agent-core-elements}`：什么是智能体（Agent）？Agent 的四大核心要素（LLM 大脑、规划 Planning、记忆 Memory、工具 Tools）是什么？
@@ -295,6 +299,8 @@ graph TB
 - `{#p1-code-review-agent-metric-credibility}`：Code Review Agent 的准确率是 43.8%，这个数字能信吗？团队里换个人标，结果会不会对不上？
 - `{#p1-tool-selection-funnel-metrics}`：Agent 接了上千个工具，怎么知道它每次都挑对了那个？只看最终任务成功率，能定位是哪一环出了问题吗？
 - `{#p1-coding-agent-patch-base-commit-merge}`：代码 Agent 生成的补丁落到目标分支时，遇上「打补丁之后目标分支又变了」怎么办？
+- `{#p1-rag-context-precision-recall-metric-semantics}`：RAG 检索侧要同时看 Context Precision 和 Context Recall，它们的口径差别在哪？只报一个数会漏掉什么？
+- `{#p1-ai-code-review-merge-decision-criteria}`：AI 生成的代码测试全通过了，为什么还不能直接合并？「可以合并」的判定依据有哪些？
 
 ### [05. 端侧推理与底层运行机制 (Runtime & Internals)](./05.runtime-internals.md)
 - `{#p1-browser-webgpu-llm}`：浏览器端侧如何运行轻量大模型？WebGPU 与 Transformers.js / WebLLM 的底层推理机制是什么？
