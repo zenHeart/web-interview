@@ -950,6 +950,20 @@ git push origin feature/question-bank-refresh
 > - **与坑 110 的关系（重要）**：坑 110 是「**真没渲染**」（Pages 间歇 503 → chunk 加载失败 → errorBoundary），本坑是「**渲染了但查不到文本**」。两者症状相似、结论相反，**必须用「`g.node` 计数 + `foreignObject` 标签命中」双重判据区分**，**绝不能只凭 `svg text` 为 0 就判失败**——本轮就差点误判成「第二次部署把图打挂了」。
 > - 附带：`document.body.innerText` 也**不含** `foreignObject` 里的标签（innerText 只取可见排版文本），所以「页面里搜不到节点 ID」**不能**作为未渲染的证据。
 
+> **坑 117（官方指标文档的「展示名」与「源文件名」可以不是同一个词——按展示名去猜 URL 会 404）**：2026-12-03 实测：Ragas 官方指标索引里展示名是 **"Response Relevancy"**，但**源文件是 `answer_relevance.md`、正文小标题是 "Answer Relevancy"、代码类名是 `AnswerRelevancy`**——同一个指标三个名字。按展示名拼 URL（`/available_metrics/response_relevancy/`）**返回 404**（而 404 页体积高达 100KB，**只看体积会误判成「页面正常但没正文」**，坑 32/41 的同一类坑）。**正确取法：从索引页里把真实 href 抓出来**，或直接取 GitHub raw 的索引 md：
+> ```bash
+> curl -sL "https://raw.githubusercontent.com/vibrantlabsai/ragas/master/docs/concepts/metrics/available_metrics/index.md" | grep -nE "^\s*[-*] \["
+> ```
+> 该行会同时给出**展示名与文件名的对应关系**——这正是「同名不同路径」的证据来源。**教训**：引用官方指标名时，**展示名 / 文档小标题 / 代码 API 名三者要分别写清**，写进题里要注明「官方一名三物」，否则读者按任一个名字去搜都会困惑。
+>
+> **坑 118（算「累积 precision@k」时，用逐块计数还是累积计数，结果差一个量级——而且逐块计数会算得「更好看」）**：2026-12-03 实测：按 Ragas 官方公式 `Context Precision@K = Σ(Precision@k × v_k) / (top-K 中相关项总数)`，其中 `Precision@k = TP@k / (TP@k + FP@k)`，**TP@k / FP@k 是「截至第 k 位的累积计数」**。第一版实现**误用了逐块计数**（每个 chunk 单独判相关），结果 `[X,A]`（无关块在前）与 `[A,X]` 都得 **1.0000**——**排序信息被完全抹平**。改成累积计数后：`[A,X]` = 1.0、`[X,A]` = 0.5、`[X,Y,A,B]` = 0.4167，**排序敏感性才显现**。
+> - **纪律**：实现任何官方排名类指标，**先把公式里每个计数量的「累积还是逐个」抄到注释里**，再写代码；**写完必须构造「同一集合、不同顺序」的对照组跑一遍**——若两种顺序得分相同，说明**你把排序信息丢了**（坑 115 的「两种实现结果不同才说明示例成立」在指标实现上的同款）。
+> - 附带实测：**Context Recall 是纯集合运算，与顺序无关**（`[B,A]` 与 `[A,B]` 的 Recall 完全相同）；**当召回集合里全是相关块时，Precision 也恒为 1.0** → **两个指标都满分仍可能排序糟糕**，需要 NDCG / MRR 补位。**这是「只报 Precision + Recall」的盲区**，写题时要显式点出。
+>
+> **坑 119（官方文档站的「文档索引」比猜路径可靠，但索引页本身可能与实际 slug 不同构——两处都要看）**：2026-12-03 实测：`code.claude.com/llms.txt`（53KB）里每条索引项的**展示名与 URL 是分开的**——例如展示名 "Code Review" 对应 `code-review.md`，而 "Read and request reviews on a pull request" 对应 `code-review-pull-requests.md`（**同属 code review 主题却是两个不同文件**）。**只按主题词猜文件名会漏**：想把 severity 分级的原文找出来，必须先在 `llms.txt` 里 `grep -i "severity"`，定位到 `code-review-pull-requests.md` 这个具体文件，而不是只取 `code-review.md`。
+> - **配套**：`code-review.md`（流程与四阶段）、`code-review-pull-requests.md`（severity 三档、check run 输出格式、severity counts JSON）、`approvals-github-rules.md`（谁必须批准、machine user 也算 person）**三个文件承载的是三组不同事实**——**一道题要引全三份时，索引里要分别列出**，不能笼统写「官方 Code Review 文档」。
+> - **附带发现**（写题时的关键事实）：**官方 Code Review 的 check run 结论是 `neutral`，而 GitHub 把 `neutral` 与 `skipped` 都计为 passing** → **默认配置下 AI 审查拦不住任何合并**；且官方写明审查**只读 diff 与周边代码、不构建也不运行** → **发现不了运行期与并发期问题**；**零发现 ≠ 代码正确**（官方原话 *A review with no findings doesn't mean your code is error-free or secure*）。这三条是「AI 审查能否当合并门禁」这类题的 L0 骨架。
+
 ---
 
 ## 8. 复盘（每轮结束必做）
