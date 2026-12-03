@@ -41,6 +41,7 @@ graph TB
         T1_21["Chain-of-Thought 分步推理与规模门槛：Self-Consistency 的补位"]
         T1_22["多模态对齐 (VLM)：CLIP 对比学习与 LLaVA 视觉指令微调的两阶段"]
         T1_23["幻觉检测与度量：事实性 vs 忠实性、原子事实判定与度量选型"]
+        T1_24["蒸馏的教师/学生上下文错配：特权信息、思考塌缩与 OPSD 修正"]
     end
 
     subgraph Tier2["Tier 2: 流式交互与生成式 UI (02.ui-interaction.md)"]
@@ -122,6 +123,8 @@ graph TB
         T4_27["代码 Agent 补丁的 base commit 锚定与三方合并：漂移下的落地与门禁"]
         T4_28["RAG 检索侧指标口径：Context Precision 与 Context Recall 的覆盖与排序"]
         T4_29["AI 代码审查的合并判定：severity 分级、check run 结论与人工门禁不可替代"]
+        T4_30["无人值守自动验收：错误放行率与自动处理覆盖率的联合门禁"]
+        T4_31["改动效果的因果归因：双臂对照、Δ 与消融"]
     end
 
     subgraph Tier5["Tier 5: 端侧推理与底层运行机制 (05.runtime-internals.md)"]
@@ -223,6 +226,7 @@ graph TB
 - `{#p1-chain-of-thought-scale-threshold}`：Chain-of-Thought 提示法是怎么让模型分步推理的？为什么小模型用 CoT 反而更差？
 - `{#p1-vlm-modal-alignment-clip-llava}`：多模态大模型（VLM）怎么把「图像」和「文本」对齐到一起？CLIP 的对比学习和 LLaVA 的视觉指令微调各解决了什么？
 - `{#p1-hallucination-detection-faithfulness-metrics}`：线上大模型的回答经常「读起来对、其实在编」。除了在提示词里加防线，你打算怎么检测出它编没编？「事实性幻觉」和「忠实性幻觉」该怎么分，各自用什么指标度量？
+- `{#p1-distillation-teacher-student-context-mismatch}`：蒸馏小模型时教师能看完整答案、学生只能看压缩上下文，会出什么问题？怎么修？
 
 ### [02. 流式交互与生成式 UI (Streaming & Generative UI)](./02.ui-interaction.md)
 - `{#p0-ai-streaming-render}`：前端如何实现类似 ChatGPT 的打字机流式响应？SSE 与 Fetch ReadableStream 该如何选择？
@@ -301,6 +305,8 @@ graph TB
 - `{#p1-coding-agent-patch-base-commit-merge}`：代码 Agent 生成的补丁落到目标分支时，遇上「打补丁之后目标分支又变了」怎么办？
 - `{#p1-rag-context-precision-recall-metric-semantics}`：RAG 检索侧要同时看 Context Precision 和 Context Recall，它们的口径差别在哪？只报一个数会漏掉什么？
 - `{#p1-ai-code-review-merge-decision-criteria}`：AI 生成的代码测试全通过了，为什么还不能直接合并？「可以合并」的判定依据有哪些？
+- `{#p1-agent-unattended-auto-acceptance-gate}`：线上要求全流程自动化、不能依赖人工审核，怎么保证 Agent 的产出稳定可靠？
+- `{#p1-agent-change-impact-ablation-evidence}`：你说这个改动带来了效果提升，怎么证明提升真的是它带来的，而不是别的改动？
 
 ### [05. 端侧推理与底层运行机制 (Runtime & Internals)](./05.runtime-internals.md)
 - `{#p1-browser-webgpu-llm}`：浏览器端侧如何运行轻量大模型？WebGPU 与 Transformers.js / WebLLM 的底层推理机制是什么？
