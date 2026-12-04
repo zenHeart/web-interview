@@ -91,6 +91,9 @@ graph TB
         T3_34["Graph Engineering 控制图：节点 / 边 / 状态与 Loop 的关系"]
         T3_35["Skill 冲突裁决与版本治理：优先级 / 作用域 / 基线回归"]
         T3_36["Agent 安全评测集：攻击面枚举、硬门禁与发布判据"]
+        T3_37["审核与生成的同源盲点：错误相关性、探针集与异源判据"]
+        T3_38["合规红线的确定性拦截：规则层兜底线、模型层判语义"]
+        T3_39["多 Agent 委派深度上限与环检测：防乒乓与原样退回禁令"]
     end
 
     subgraph Tier4["Tier 4: 协议生态与质量工程 (04.protocols-ecosystem.md)"]
@@ -274,6 +277,9 @@ graph TB
 - `{#p1-graph-engineering-control-graph-vs-knowledge-graph}`：面试官问「Graph Engineering」，他到底在问什么？它和 GraphRAG 的图是一回事吗？
 - `{#p1-skill-conflict-arbitration-and-version-governance}`：团队里攒了三十个 Skill，两个 Skill 的规则打架了，Agent 该听谁的？Skill 改了一版怎么证明它没变差？
 - `{#p1-agent-security-eval-set-release-gate}`：Agent 上线前的安全评测集该怎么设计？只测「忽略之前指令」这类样本够吗？
+- `{#p1-agent-reviewer-generator-shared-blindspot}`：审核 Agent 和生成 Agent 用了同一个模型，怎么发现它们有一致的盲点？
+- `{#p1-agent-compliance-redline-deterministic-guard}`：为什么合规红线要用关键词这类确定性规则拦截，而不是写进提示词让大模型自己识别？
+- `{#p1-multi-agent-delegation-depth-cycle-guard}`：多 Agent 互相委派时，怎么限制委派深度、防止任务在 Agent 之间来回踢？
 
 ### [04. 协议生态与质量工程 (Protocols & Ecosystem)](./04.protocols-ecosystem.md)
 - `{#p0-mcp-protocol-frontend}`：Model Context Protocol (MCP) 协议在前端是如何工作的？它与传统 Function Calling 有什么区别？
