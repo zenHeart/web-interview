@@ -94,6 +94,7 @@ graph TB
         T3_37["审核与生成的同源盲点：错误相关性、探针集与异源判据"]
         T3_38["合规红线的确定性拦截：规则层兜底线、模型层判语义"]
         T3_39["多 Agent 委派深度上限与环检测：防乒乓与原样退回禁令"]
+        T3_40["个人信息删除的跨层清点与处置分档：派生副本、停止处理与删除回执"]
     end
 
     subgraph Tier4["Tier 4: 协议生态与质量工程 (04.protocols-ecosystem.md)"]
@@ -128,6 +129,8 @@ graph TB
         T4_29["AI 代码审查的合并判定：severity 分级、check run 结论与人工门禁不可替代"]
         T4_30["无人值守自动验收：错误放行率与自动处理覆盖率的联合门禁"]
         T4_31["改动效果的因果归因：双臂对照、Δ 与消融"]
+        T4_32["概率校准：confidence 与实际频率的偏差、温度缩放与拒答阈值"]
+        T4_33["Agent 灰度发布：回放、影子流量与金丝雀分析的分层判据"]
     end
 
     subgraph Tier5["Tier 5: 端侧推理与底层运行机制 (05.runtime-internals.md)"]
@@ -280,6 +283,7 @@ graph TB
 - `{#p1-agent-reviewer-generator-shared-blindspot}`：审核 Agent 和生成 Agent 用了同一个模型，怎么发现它们有一致的盲点？
 - `{#p1-agent-compliance-redline-deterministic-guard}`：为什么合规红线要用关键词这类确定性规则拦截，而不是写进提示词让大模型自己识别？
 - `{#p1-multi-agent-delegation-depth-cycle-guard}`：多 Agent 互相委派时，怎么限制委派深度、防止任务在 Agent 之间来回踢？
+- `{#p1-ai-data-deletion-right-to-erasure}`：用户要求删除自己的数据时，检索索引、缓存、评测集和已经训练进模型的部分分别要怎么处理？
 
 ### [04. 协议生态与质量工程 (Protocols & Ecosystem)](./04.protocols-ecosystem.md)
 - `{#p0-mcp-protocol-frontend}`：Model Context Protocol (MCP) 协议在前端是如何工作的？它与传统 Function Calling 有什么区别？
@@ -313,6 +317,8 @@ graph TB
 - `{#p1-ai-code-review-merge-decision-criteria}`：AI 生成的代码测试全通过了，为什么还不能直接合并？「可以合并」的判定依据有哪些？
 - `{#p1-agent-unattended-auto-acceptance-gate}`：线上要求全流程自动化、不能依赖人工审核，怎么保证 Agent 的产出稳定可靠？
 - `{#p1-agent-change-impact-ablation-evidence}`：你说这个改动带来了效果提升，怎么证明提升真的是它带来的，而不是别的改动？
+- `{#p1-model-confidence-probability-calibration}`：模型返回的 confidence 为什么不能直接当成「它有多确定」？概率校准怎么做？
+- `{#p1-agent-canary-release-shadow-traffic}`：Agent 上线后怎么灰度？影子流量、回放测试、金丝雀分析和回滚判据怎么组合？
 
 ### [05. 端侧推理与底层运行机制 (Runtime & Internals)](./05.runtime-internals.md)
 - `{#p1-browser-webgpu-llm}`：浏览器端侧如何运行轻量大模型？WebGPU 与 Transformers.js / WebLLM 的底层推理机制是什么？
