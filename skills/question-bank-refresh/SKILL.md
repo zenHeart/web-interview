@@ -1023,6 +1023,13 @@ git push origin feature/question-bank-refresh
 > - 追加题目的可靠姿势：**先写 `/tmp/qN.md`（不含标题行）→ 用脚本把「标题行 + 空行 + `<Answer>` + 文件内容 + `</Answer>`」整体追加到目标文件末尾**，不要手工拼 `<Answer>` 与正文。
 > - 附带：`spec-audit` 的 ERROR 会让 `question-lint` 仍然通过（两者检查面不同），**所以门禁必须两个都跑**。
 
+> **坑 134（PR 合并后的勘误分支会与 main 冲突，且 `update-branch` API 也解不开——正确做法是「从最新 main 开新分支 + 只取差异 + 推新分支名」）**：2026-12-07 实测：主批次 PR #68 squash 合并后（`main` 前进到 `560f41bc`），发现一处延伸阅读指向不准需勘误，于是把勘误提交到**原分支**并推上去 —— 但原分支的 base 是合并前的 `737d11c2`，**因此与已前进的 main 冲突**：
+> - 裸 `git push` 报 **`! [rejected] ... (non-fast-forward)`**（本地从 main 重建的分支与远端旧历史分叉）；
+> - **`gh api -X PUT repos/<o>/<r>/pulls/<n>/update-branch` 返回 `422 {"message":"merge conflict between base and head"}`** —— **GitHub 自己的「Update branch」按钮在真冲突时同样解不开**，别指望它。
+> - **处置（不用 force、不删任何远端分支）**：① `git diff origin/main..<远端分支> -- <file> > /tmp/fix.patch` **只取差异**（本例是 1 行插入）；② `git checkout -b feature/<name>-fix origin/main` **从最新 main 开新分支**；③ `git apply /tmp/fix.patch` 应用差异；④ `git push origin HEAD:refs/heads/<new-branch>` **推到新分支名**；⑤ `gh pr close <冲突PR>`（附说明，**不删分支**）+ 用新分支 `gh pr create --head <new-branch>`。
+> - **为什么不能 `git push --force`**：仓库约定**禁止 force push、禁止删任何远端分支**。旧分支（`feature/question-bank-refresh-20261207`）与新分支（`...-fix`）**都保留在远端**，历史一条不少。
+> - **连带纪律**：**勘误合并后必须重跑一次部署**（否则线上仍是没有勘误链接的版本）—— 本轮因此多跑了一次 build + 部署 + Pages 构建等待，代价约 10 分钟，**这是必要的**。
+
 ---
 
 ## 8. 复盘（每轮结束必做）
