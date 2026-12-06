@@ -95,6 +95,7 @@ graph TB
         T3_38["合规红线的确定性拦截：规则层兜底线、模型层判语义"]
         T3_39["多 Agent 委派深度上限与环检测：防乒乓与原样退回禁令"]
         T3_40["个人信息删除的跨层清点与处置分档：派生副本、停止处理与删除回执"]
+        T3_41["Agent Loop 终止判据：tool_calls 与最终回答标记的信号冲突与优先级"]
     end
 
     subgraph Tier4["Tier 4: 协议生态与质量工程 (04.protocols-ecosystem.md)"]
@@ -170,6 +171,8 @@ graph TB
         T5_34["检索模型的非对称编码：短 query 与长 chunk 的可比性与分桶评测"]
         T5_35["向量索引版本切换与墓碑删除：原子换代与派生层失效传播"]
         T5_36["RAG 文档级访问控制：权限感知检索、默认拒绝与多租户隔离粒度"]
+        T5_39["工具返回超预算的分层压缩：机械闸门前置与定点回读"]
+        T5_40["本轮显式输入与历史记忆的冲突仲裁：权威级别、降级留痕与临时态"]
     end
 
     subgraph Tier6["Practical Capstone: 白板手写实战 (coding.md)"]
@@ -284,6 +287,7 @@ graph TB
 - `{#p1-agent-compliance-redline-deterministic-guard}`：为什么合规红线要用关键词这类确定性规则拦截，而不是写进提示词让大模型自己识别？
 - `{#p1-multi-agent-delegation-depth-cycle-guard}`：多 Agent 互相委派时，怎么限制委派深度、防止任务在 Agent 之间来回踢？
 - `{#p1-ai-data-deletion-right-to-erasure}`：用户要求删除自己的数据时，检索索引、缓存、评测集和已经训练进模型的部分分别要怎么处理？
+- `{#p1-agent-loop-termination-signal-precedence}`：自己用 Java 写一个基础 Agent Loop：模型返回的 tool_calls 和「最终回答」同时存在时，循环该以哪个为准？
 
 ### [04. 协议生态与质量工程 (Protocols & Ecosystem)](./04.protocols-ecosystem.md)
 - `{#p0-mcp-protocol-frontend}`：Model Context Protocol (MCP) 协议在前端是如何工作的？它与传统 Function Calling 有什么区别？
@@ -356,6 +360,8 @@ graph TB
 - `{#p1-rag-multi-hop-iterative-retrieval}`：RAG 遇到「A 公司的 CEO 毕业院校是哪所」这种依赖型问题，召回不到答案时该怎么办？多跳检索和查询分解怎么设计？
 - `{#p1-short-query-long-chunk-asymmetric-embedding}`：用户只输入了五个字，而文档块有两百字，这两种文本的向量能直接拿来比吗？
 - `{#p1-vector-index-version-switch-tombstone}`：知识库里的文档改版了，旧向量什么时候失效？直接删掉重建，线上查询会读到一半新一半旧的数据吗？
+- `{#p1-tool-output-overflow-layered-compression}`：一次工具调用就返回 500K，而模型上下文只有 200K，连用来做压缩的小模型也读不下这个结果，这该怎么处理？
+- `{#p1-live-request-vs-stored-memory-conflict}`：用户在这一轮说的话和历史记忆里记的事实冲突了，Agent 该听哪个？为什么不能把它交给模型自己判断？
 - `{#p1-rag-permission-aware-retrieval-access-control}`：RAG 知识库要按人隔离，权限过滤该放在哪一层？让模型自己在提示词里注意别越权行不行？
 
 ### [实战白板与综合手写 (Coding Practice)](./coding.md)
