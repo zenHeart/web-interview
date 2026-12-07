@@ -236,6 +236,7 @@ graph TB
 - `{#p1-vlm-modal-alignment-clip-llava}`：多模态大模型（VLM）怎么把「图像」和「文本」对齐到一起？CLIP 的对比学习和 LLaVA 的视觉指令微调各解决了什么？
 - `{#p1-hallucination-detection-faithfulness-metrics}`：线上大模型的回答经常「读起来对、其实在编」。除了在提示词里加防线，你打算怎么检测出它编没编？「事实性幻觉」和「忠实性幻觉」该怎么分，各自用什么指标度量？
 - `{#p1-distillation-teacher-student-context-mismatch}`：蒸馏小模型时教师能看完整答案、学生只能看压缩上下文，会出什么问题？怎么修？
+- `{#p1-grpo-entropy-collapse-and-dynamic-sampling}`：RL 训练时组内奖励方差趋近于 0、梯度消失，是哪里出了问题？Dynamic Sampling 和 Clip-Higher 分别在治什么病？
 
 ### [02. 流式交互与生成式 UI (Streaming & Generative UI)](./02.ui-interaction.md)
 - `{#p0-ai-streaming-render}`：前端如何实现类似 ChatGPT 的打字机流式响应？SSE 与 Fetch ReadableStream 该如何选择？
@@ -288,6 +289,7 @@ graph TB
 - `{#p1-multi-agent-delegation-depth-cycle-guard}`：多 Agent 互相委派时，怎么限制委派深度、防止任务在 Agent 之间来回踢？
 - `{#p1-ai-data-deletion-right-to-erasure}`：用户要求删除自己的数据时，检索索引、缓存、评测集和已经训练进模型的部分分别要怎么处理？
 - `{#p1-agent-loop-termination-signal-precedence}`：自己用 Java 写一个基础 Agent Loop：模型返回的 tool_calls 和「最终回答」同时存在时，循环该以哪个为准？
+- `{#p1-multi-agent-token-economics-and-when-not-to-scale}`：多 Agent 系统比单 Agent 贵十几倍 token，什么时候这钱才值得花？怎么算这笔账？
 
 ### [04. 协议生态与质量工程 (Protocols & Ecosystem)](./04.protocols-ecosystem.md)
 - `{#p0-mcp-protocol-frontend}`：Model Context Protocol (MCP) 协议在前端是如何工作的？它与传统 Function Calling 有什么区别？
@@ -323,6 +325,7 @@ graph TB
 - `{#p1-agent-change-impact-ablation-evidence}`：你说这个改动带来了效果提升，怎么证明提升真的是它带来的，而不是别的改动？
 - `{#p1-model-confidence-probability-calibration}`：模型返回的 confidence 为什么不能直接当成「它有多确定」？概率校准怎么做？
 - `{#p1-agent-canary-release-shadow-traffic}`：Agent 上线后怎么灰度？影子流量、回放测试、金丝雀分析和回滚判据怎么组合？
+- `{#p1-tool-interface-selection-cli-mcp-api-ai-friendly}`：同一个能力要开放给模型，封装成普通 API、MCP 工具还是 CLI 更好？怎么判断一个工具接口对模型是不是「友好」的？
 
 ### [05. 端侧推理与底层运行机制 (Runtime & Internals)](./05.runtime-internals.md)
 - `{#p1-browser-webgpu-llm}`：浏览器端侧如何运行轻量大模型？WebGPU 与 Transformers.js / WebLLM 的底层推理机制是什么？
@@ -362,6 +365,7 @@ graph TB
 - `{#p1-vector-index-version-switch-tombstone}`：知识库里的文档改版了，旧向量什么时候失效？直接删掉重建，线上查询会读到一半新一半旧的数据吗？
 - `{#p1-tool-output-overflow-layered-compression}`：一次工具调用就返回 500K，而模型上下文只有 200K，连用来做压缩的小模型也读不下这个结果，这该怎么处理？
 - `{#p1-live-request-vs-stored-memory-conflict}`：用户在这一轮说的话和历史记忆里记的事实冲突了，Agent 该听哪个？为什么不能把它交给模型自己判断？
+- `{#p1-claude-code-cache-layering-and-lookback}`：Claude Code 的缓存是怎么分层的？为什么删掉中间几轮对话后，下一轮依然还能命中 KV Cache？
 - `{#p1-rag-permission-aware-retrieval-access-control}`：RAG 知识库要按人隔离，权限过滤该放在哪一层？让模型自己在提示词里注意别越权行不行？
 
 ### [实战白板与综合手写 (Coding Practice)](./coding.md)
