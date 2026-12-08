@@ -132,6 +132,8 @@ graph TB
         T4_31["改动效果的因果归因：双臂对照、Δ 与消融"]
         T4_32["概率校准：confidence 与实际频率的偏差、温度缩放与拒答阈值"]
         T4_33["Agent 灰度发布：回放、影子流量与金丝雀分析的分层判据"]
+        T4_34["MCP 工具危险度缺失：合法权限的数量维度与五道服务端闸门"]
+        T4_35["工具注册中心元数据契约：三层字段、按请求裁剪与版本灰度"]
     end
 
     subgraph Tier5["Tier 5: 端侧推理与底层运行机制 (05.runtime-internals.md)"]
@@ -173,6 +175,7 @@ graph TB
         T5_36["RAG 文档级访问控制：权限感知检索、默认拒绝与多租户隔离粒度"]
         T5_39["工具返回超预算的分层压缩：机械闸门前置与定点回读"]
         T5_40["本轮显式输入与历史记忆的冲突仲裁：权威级别、降级留痕与临时态"]
+        T5_41["推理服务容量与并发拐点：KV Cache 显存决定上限与压测判据"]
     end
 
     subgraph Tier6["Practical Capstone: 白板手写实战 (coding.md)"]
@@ -326,6 +329,8 @@ graph TB
 - `{#p1-model-confidence-probability-calibration}`：模型返回的 confidence 为什么不能直接当成「它有多确定」？概率校准怎么做？
 - `{#p1-agent-canary-release-shadow-traffic}`：Agent 上线后怎么灰度？影子流量、回放测试、金丝雀分析和回滚判据怎么组合？
 - `{#p1-tool-interface-selection-cli-mcp-api-ai-friendly}`：同一个能力要开放给模型，封装成普通 API、MCP 工具还是 CLI 更好？怎么判断一个工具接口对模型是不是「友好」的？
+- `{#p1-mcp-tool-danger-annotations-and-quantity-limits}`：MCP 工具没有危险度字段：合法权限被用到异常的程度、对象和节奏上，怎么兜底？
+- `{#p1-tool-registry-metadata-contract-and-dynamic-discovery}`：工具注册中心的元数据该怎么设计，才能支持动态发现又不会被任意调用？
 
 ### [05. 端侧推理与底层运行机制 (Runtime & Internals)](./05.runtime-internals.md)
 - `{#p1-browser-webgpu-llm}`：浏览器端侧如何运行轻量大模型？WebGPU 与 Transformers.js / WebLLM 的底层推理机制是什么？
@@ -367,6 +372,7 @@ graph TB
 - `{#p1-live-request-vs-stored-memory-conflict}`：用户在这一轮说的话和历史记忆里记的事实冲突了，Agent 该听哪个？为什么不能把它交给模型自己判断？
 - `{#p1-claude-code-cache-layering-and-lookback}`：Claude Code 的缓存是怎么分层的？为什么删掉中间几轮对话后，下一轮依然还能命中 KV Cache？
 - `{#p1-rag-permission-aware-retrieval-access-control}`：RAG 知识库要按人隔离，权限过滤该放在哪一层？让模型自己在提示词里注意别越权行不行？
+- `{#p1-inference-service-capacity-kv-cache-concurrency}`：推理服务的并发上限到底由什么决定？压测怎么找到最佳并发数？
 
 ### [实战白板与综合手写 (Coding Practice)](./coding.md)
 - `{#p0-coding-agent-loop}`：手写实现一个包含工具调用与终止条件的最小 Agent 运行时循环（Agent Loop）？
