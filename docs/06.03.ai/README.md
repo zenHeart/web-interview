@@ -373,6 +373,10 @@ graph TB
 - `{#p1-claude-code-cache-layering-and-lookback}`：Claude Code 的缓存是怎么分层的？为什么删掉中间几轮对话后，下一轮依然还能命中 KV Cache？
 - `{#p1-rag-permission-aware-retrieval-access-control}`：RAG 知识库要按人隔离，权限过滤该放在哪一层？让模型自己在提示词里注意别越权行不行？
 - `{#p1-inference-service-capacity-kv-cache-concurrency}`：推理服务的并发上限到底由什么决定？压测怎么找到最佳并发数？
+- `{#p1-inference-batch-invariance-determinism}`：用了 vLLM 加速之后，模型的输出和不用加速时对不上，是哪里变了？批处理、量化、chunked prefill 分别怎么影响结果的确定性？
+- `{#p1-doc-update-mq-vs-scheduled-job}`：知识库的文档要自动更新，为什么用消息队列承接而不是直接在定时任务里跑？两者的代价分别是什么？
+- `{#p1-doc-update-idempotency-and-version-ordering}`：文档更新的任务并发执行时，怎么保证同一份文档不会互相覆盖？幂等和版本控制各管什么？
+- `{#p1-multimodal-doc-parsing-cross-modal-retrieval}`：PPT、图文混排 PDF 这类多模态文档灌进知识库，解析层要额外做什么？把图片转成文字描述再向量化会引入什么新问题？
 
 ### [实战白板与综合手写 (Coding Practice)](./coding.md)
 - `{#p0-coding-agent-loop}`：手写实现一个包含工具调用与终止条件的最小 Agent 运行时循环（Agent Loop）？
