@@ -134,6 +134,7 @@ graph TB
         T4_33["Agent 灰度发布：回放、影子流量与金丝雀分析的分层判据"]
         T4_34["MCP 工具危险度缺失：合法权限的数量维度与五道服务端闸门"]
         T4_35["工具注册中心元数据契约：三层字段、按请求裁剪与版本灰度"]
+        T4_36["多厂商模型接口互操作：Open Responses 的 items、语义化流式事件与能力矩阵"]
     end
 
     subgraph Tier5["Tier 5: 端侧推理与底层运行机制 (05.runtime-internals.md)"]
@@ -176,6 +177,8 @@ graph TB
         T5_39["工具返回超预算的分层压缩：机械闸门前置与定点回读"]
         T5_40["本轮显式输入与历史记忆的冲突仲裁：权威级别、降级留痕与临时态"]
         T5_41["推理服务容量与并发拐点：KV Cache 显存决定上限与压测判据"]
+        T5_42["思考预算：提示词管不住推理量，档位与硬上限由调度层给"]
+        T5_43["记忆的离线巩固：以原始 transcript 为 ground truth 回溯校验与重写"]
     end
 
     subgraph Tier6["Practical Capstone: 白板手写实战 (coding.md)"]
@@ -331,6 +334,7 @@ graph TB
 - `{#p1-tool-interface-selection-cli-mcp-api-ai-friendly}`：同一个能力要开放给模型，封装成普通 API、MCP 工具还是 CLI 更好？怎么判断一个工具接口对模型是不是「友好」的？
 - `{#p1-mcp-tool-danger-annotations-and-quantity-limits}`：MCP 工具没有危险度字段：合法权限被用到异常的程度、对象和节奏上，怎么兜底？
 - `{#p1-tool-registry-metadata-contract-and-dynamic-discovery}`：工具注册中心的元数据该怎么设计，才能支持动态发现又不会被任意调用？
+- `{#p1-open-responses-multi-provider-api-interop}`：同一个 Agent 要同时接 OpenAI、Anthropic、Gemini 三家的模型，接口互操作该怎么做？Open Responses 规范解决了什么、没解决什么？
 
 ### [05. 端侧推理与底层运行机制 (Runtime & Internals)](./05.runtime-internals.md)
 - `{#p1-browser-webgpu-llm}`：浏览器端侧如何运行轻量大模型？WebGPU 与 Transformers.js / WebLLM 的底层推理机制是什么？
@@ -377,6 +381,8 @@ graph TB
 - `{#p1-doc-update-mq-vs-scheduled-job}`：知识库的文档要自动更新，为什么用消息队列承接而不是直接在定时任务里跑？两者的代价分别是什么？
 - `{#p1-doc-update-idempotency-and-version-ordering}`：文档更新的任务并发执行时，怎么保证同一份文档不会互相覆盖？幂等和版本控制各管什么？
 - `{#p1-multimodal-doc-parsing-cross-modal-retrieval}`：PPT、图文混排 PDF 这类多模态文档灌进知识库，解析层要额外做什么？把图片转成文字描述再向量化会引入什么新问题？
+- `{#p1-agent-thinking-budget-harness-control}`：模型的「思考预算」该怎么管？为什么「少思考多执行」写在提示词里没用，必须由调度层设上限？
+- `{#p1-agent-memory-offline-consolidation-dreaming}`：Agent 的记忆只靠交互中累积够吗？为什么还要在交互之外做一次「巩固」，拿原始对话记录反过来校验记忆？
 
 ### [实战白板与综合手写 (Coding Practice)](./coding.md)
 - `{#p0-coding-agent-loop}`：手写实现一个包含工具调用与终止条件的最小 Agent 运行时循环（Agent Loop）？
