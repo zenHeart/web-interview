@@ -1055,6 +1055,20 @@ git push origin feature/question-bank-refresh
 
 > **坑 145（arXiv API 的短语检索会「看似命中、实则给错」，必须靠 `citation_title` 反查核 id）**：2026-12-10 实测：查「The Shape of CLIP」用 `ti:"Shape of CLIP"` 与 `all:"Shape of CLIP"` **两次都返回了无关论文**（`Gradient Shaping Beyond Clipping`、`High-Capacity and Low-PAPR BICM-OFDM…`），用 `ti:"Generalized Framework for the Embedding of Text and Images"` 则**返回 0 条**——**arXiv API 对多词短语的召回极差，且失败形态是「给了别的论文」而不是「给空」**。→ **做法**：① **先按作者 + 短词组合**（`au:"Gallo" AND abs:"modality gap" AND abs:"CLIP"`）缩小范围；② **拿到 id 后必须 fetch abs 页核对 `citation_title`**（这是坑 69 的加强版：**不仅 id 可能是错的，API 的检索结果本身也可能是错的**）；③ **记不住 id 的论文就不要写进题库**——本轮正因如此放弃了以「CLIP 模态鸿沟」为 L0 的那条候选路线，改用已核实的 `arXiv:2103.00020`（`citation_title` = "Learning Transferable Visual Models From Natural Language Supervision"，`citation_date` = 2021/02/26）。
 
+> **坑 146（机构类站点不要按缩写猜域名——缩写撞域名会拿到完全不相干的站点，必须用「GitHub 组织 API + 页面标题」双验身份）**：2026-12-13 实测：查 "Agentic AI Foundation（AAIF）" 时按缩写拼域名，连踩三个坑——`aifoundation.dev` 返回 **200 / 19,911 字节**，但页面标题是「AI Foundation — Persistent Memory & Coordination for AI Agents」，是**另一个同名产品**（仓库 `QD25565/AI-Foundation`），与 AAIF 毫无关系；`aiaf.org` 返回 **200 / 71,779 字节**，实为**彩票站点**；`agentic-ai.foundation` 返回 **000**。真正的官网是 **`aaif.io`**（由 `web_search` 拿到，再经官方项目页与 GitHub 组织双向确认）。→ **做法三步**：① **不要按缩写拼域名**，机构站点优先用 `web_search` 拿官方 URL；② **用 GitHub API 核组织**——`https://api.github.com/orgs/<org>/repos?per_page=100` 能拿到真实仓清单与描述（`aaif` 组织下确有 `openresponses` 等项目），比猜域名可靠；③ **用页面 `<title>` + 正文首句核身份**——`aifoundation.dev` 体积正常且返回 200，**只判状态码与体积会误判**（与坑 32 / 41 / 142 同族：200 + 大体积 ≠ 内容正确）。→ **附带**：`web_search` 的命中结果里，**官方站点（`aaif.io/projects`）与官方仓（`github.com/aaif`）通常都在前几条**，用它们交叉确认比读二手解读更快。
+
+> **坑 147（覆盖判定的「同名独立题目」口径要扩成「该考点是否在全库任何一处被完整论证」——考点常常写进别的题的正文小节，而不是独立成题）**：2026-12-13 实测：牛客题面「模型不直接调工具、而是写代码在沙箱里编排工具调用（Programmatic Tool Calling / Code Mode）」是个很扎实的考点，全库 grep「程序化工具」「Programmatic」只有 2 处命中。按坑 58 的口径（「是否存在**同名独立题目**」）会判成**未覆盖 → 该另立一题**。但打开 `04.protocols-ecosystem.md` 发现：**考点就写在 `{#p0-mcp-progressive-tool-discovery}` 的「原理解析」小节里，且是完整论证**（直调每次往返都要过模型、Code Mode 让模型写代码在沙箱执行、代价是客户端要实现沙箱、规范另有 "Combining Both Patterns" 一节）。**它不是独立题，但已被完整覆盖。** → **做法**：① 覆盖判定要问「**这个考点在全库任何一处，是否已经被完整论证过**」，而不是「有没有同名独立题」；② grep 命中后**必须打开命中处**，确认它是「标题行」还是「正文小节里的一个 bullet」；③ 若是正文小节，**再读它所属那道题的整段论述**——本例中它与「渐进式发现」共享同一条论证线（都在讲工具调用与上下文成本），另立一题必然争同一考点；④ **命中位置所在的锚点要一并记进台账**，否则下轮还会重复判一遍。
+
+> **坑 148（二手文章里的精确数字默认不进题，除非能在官方仓 / 规范站核到——「核不到」就降级表述或直接弃用）**：2026-12-13 实测：写 Open Responses 那道题时，搜索结果里那篇第三方深度解读给出**大量极其具体**的数字与事实：规范「最新版本 2026-04-24」「首发 2026-01-15」「章程 2026-10-21 通过」「规范仓 commit `8907bc3`」「约 1.2K stars」「SDK 版本 openai 3.40.0 / 7.45.1」「七家厂商已实现」……**大部分准确，但也混着二手推断**。→ **做法**：① **能核的就去核**——本轮用 GitHub API 核到仓的 `created_at`（2026-01-15）、`license`（Apache-2.0）、`pushed_at`；用规范仓 `CHANGELOG.md` 核到两个带日期版本及其新增条目；用 `aaif.io/projects` 核到项目清单与十项目总数——**这三处 L0 一核，版本断言就站得住了，而且比二手解读更硬**（原文有 WebSocket 传输、`previous_response_id` 续接、60 分钟连接上限等具体条目）；② **核不到的直接弃用**——star 数、commit 哈希、SDK 版本号这类**会漂移的运行时数字**一律不进题，第二天就过期，写进题库等于给未来的自己埋雷；③ **通用纪律**：版本断言宁可写「官方仓 `CHANGELOG.md` 记为某日发布」，也不要抄二手文章里的「最新版本是 X」。
+
+> **坑 149（`spec-audit.py` 的 WARN 基线 diff 要先把「文件路径」sed 掉再比，否则整份 diff 全是噪声、会被误读成「WARN 全变了」）**：2026-12-13 实测：坑 95 给的 diff 配方用 `grep -cE "Answer#"` 只比条数，而逐条比对时，基线文件在 `/tmp/base/...`、当前文件在 `docs/...`，**路径被写进 WARN 消息正文**（形如 `[docs/06.03.ai/05.runtime-internals.md] Answer#1 缺少…`），于是 `diff` 输出**每一行都显示为改动**，极易被当成「本轮引入大量新 WARN」而误判。→ **修法**：比对前把路径整段剥掉，只留 `Answer#N + 描述`：
+> ```bash
+> python3 skills/question-bank-refresh/scripts/spec-audit.py /tmp/base/docs/06.03.ai/$f 2>&1 | grep -oE "Answer#[0-9]+ .*" | sort > /tmp/b.txt
+> python3 skills/question-bank-refresh/scripts/spec-audit.py docs/06.03.ai/$f 2>&1 | grep -oE "Answer#[0-9]+ .*" | sort > /tmp/c.txt
+> diff /tmp/b.txt /tmp/c.txt && echo "WARN 集合与基线完全一致"
+> ```
+> 2026-12-13 按此法核对三个改动文件：WARN 集合与 `origin/main` 基线**逐条一致**（6 / 7 / 4 条），新增的三个题号**均未出现在 WARN 列表中**。
+
 
 ---
 
