@@ -1069,6 +1069,13 @@ git push origin feature/question-bank-refresh
 > ```
 > 2026-12-13 按此法核对三个改动文件：WARN 集合与 `origin/main` 基线**逐条一致**（6 / 7 / 4 条），新增的三个题号**均未出现在 WARN 列表中**。
 
+> **坑 150（断言要绑定「可观察的不变量」，不要绑定「抛错」这类运行时细节——`Object.freeze` 在 sloppy 模式的 CJS 模块里不抛错）**：2026-12-14 实测，写「运行级工具目录快照」这题时，断言 5 原写成「冻结对象被赋值时应抛错」，用 `try { (snap as any)['x'] = {...}; } catch { frozen = false; }` 判定。**实跑发现赋值既不抛错、也不改变值**——原因是 `node --experimental-strip-types` 跑 `.ts` 文件时按 **CommonJS** 加载，模块作用域**默认非严格**，而**严格模式之外给冻结对象赋值是静默失败**。于是那条断言无论实现对错都恒为真，**是个空断言**。→ **处置**：① 断言要写成**可观察的不变量**（「改写后 `resolveInRun(...).version` 仍等于旧值」+「`Object.isFrozen(obj)` 为真」），**不要写成「抛错」**；② 需要真正抛错时，**在代码里显式开严格模式**（`'use strict';` 或 `.mjs` / `package.json` 的 `"type": "module"`）；③ **反向验证不可省**——把期望值改错后进程应以**退出码 1** 失败，否则说明断言不携带区分信息（坑 115 的同款纪律在断言写法上的延伸）。
+> - 与坑 81 / 103 / 107 / 144 同源：那几条管「夹具失真」，本条管「**断言写法失真**」——两者都会让「全绿」变成无效证据。
+
+> **坑 151（协议给了「新鲜度提示 + 变更通知」不等于给了「快照语义」——出题前必须分清哪一层是规范保证、哪一层是应用自选）**：2026-12-14 实测，为「一次 Agent 运行内工具定义不漂移」这题找 L0 时发现 MCP 2026-07-28 的 `server/utilities/caching.mdx` 给了一整套「会变」的机制——`ttlMs`（新鲜度提示）、`cacheScope`（缓存作用域）、`notifications/tools/list_changed`（变更通知）、分页的「无跨页一致性保证」。**但规范从头到尾没有说「同一次运行应当看到同一份工具目录」**——它甚至明写 **「TTL 是 freshness hint, not a guarantee」**，且**需要完整快照的客户端 SHOULD 不带游标从头重取**。
+> - → **「一次运行冻结一份工具快照」是应用层的自选纪律，不是协议保证**。写题时必须**把这个区分说在明面上**，否则读者会误以为规范背书了这个设计。
+> - → **通用做法**：拿协议当 L0 时，先问一句「**这句话是规范说的，还是我从规范推导出来的？**」——MCP 这类「大量 SHOULD / MAY」的规范里，**推导出来的设计纪律比规范原文更危险**，因为它会随版本漂移。
+> - → **取证入口**：`repos/specification/docs/specification/2026-07-28/server/utilities/caching.mdx`（四节：Cacheable Model / Interaction with Notifications / Interaction with Pagination / Security Considerations）+ 变更日志 Minor 第 5 条（SEP-2549）。**该文件在本轮之前全库 0 命中**——说明「规范里有一整个 utility 章节没人写过题」是真实存在的空白面，**找题时不要只扫 `server/` 顶层，`server/utilities/` 值得单独扫一遍**。
 
 ---
 

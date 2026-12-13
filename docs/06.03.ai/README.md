@@ -135,6 +135,7 @@ graph TB
         T4_34["MCP 工具危险度缺失：合法权限的数量维度与五道服务端闸门"]
         T4_35["工具注册中心元数据契约：三层字段、按请求裁剪与版本灰度"]
         T4_36["多厂商模型接口互操作：Open Responses 的 items、语义化流式事件与能力矩阵"]
+        T4_37["运行内工具目录快照：不可变目录、版本路由与历史任务恢复"]
     end
 
     subgraph Tier5["Tier 5: 端侧推理与底层运行机制 (05.runtime-internals.md)"]
@@ -335,6 +336,7 @@ graph TB
 - `{#p1-mcp-tool-danger-annotations-and-quantity-limits}`：MCP 工具没有危险度字段：合法权限被用到异常的程度、对象和节奏上，怎么兜底？
 - `{#p1-tool-registry-metadata-contract-and-dynamic-discovery}`：工具注册中心的元数据该怎么设计，才能支持动态发现又不会被任意调用？
 - `{#p1-open-responses-multi-provider-api-interop}`：同一个 Agent 要同时接 OpenAI、Anthropic、Gemini 三家的模型，接口互操作该怎么做？Open Responses 规范解决了什么、没解决什么？
+- `{#p1-tool-catalog-snapshot-run-consistency}`：动态加载工具时，怎么保证一次 Agent 运行里的工具定义不会中途漂移？
 
 ### [05. 端侧推理与底层运行机制 (Runtime & Internals)](./05.runtime-internals.md)
 - `{#p1-browser-webgpu-llm}`：浏览器端侧如何运行轻量大模型？WebGPU 与 Transformers.js / WebLLM 的底层推理机制是什么？
