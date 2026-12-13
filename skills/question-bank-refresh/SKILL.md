@@ -1076,6 +1076,28 @@ git push origin feature/question-bank-refresh
 > - → **「一次运行冻结一份工具快照」是应用层的自选纪律，不是协议保证**。写题时必须**把这个区分说在明面上**，否则读者会误以为规范背书了这个设计。
 > - → **通用做法**：拿协议当 L0 时，先问一句「**这句话是规范说的，还是我从规范推导出来的？**」——MCP 这类「大量 SHOULD / MAY」的规范里，**推导出来的设计纪律比规范原文更危险**，因为它会随版本漂移。
 > - → **取证入口**：`repos/specification/docs/specification/2026-07-28/server/utilities/caching.mdx`（四节：Cacheable Model / Interaction with Notifications / Interaction with Pagination / Security Considerations）+ 变更日志 Minor 第 5 条（SEP-2549）。**该文件在本轮之前全库 0 命中**——说明「规范里有一整个 utility 章节没人写过题」是真实存在的空白面，**找题时不要只扫 `server/` 顶层，`server/utilities/` 值得单独扫一遍**。
+> **2026-12-14 复核补充（重要：新增一条「恢复路径」，省下未来一轮约 30 分钟）**：本轮 `gh-pages` 推送后，**首次由 push 触发的 legacy 构建约 13 分钟后 `errored: "Page build failed."`**（API 只给这一句，无日志）。**但用「不改内容也能触发构建」的 API 重触发同一个 commit，紧接着的那一次构建就 `built` 成功**——线上随即全部命中新锚点。
+> - **处置顺序（本轮实测有效）**：① 先跑**排除项清单**（见下）确认不是自己的产物；② 排除项全过 → **不要**强推、删分支、改 `deploy.sh`、换构建机制；③ **直接 `gh api -X POST repos/<owner>/<repo>/pages/builds` 重触发**（返回 `{"status":"queued"}`），**同一 commit 无需重新 `deploy.sh`、无需重新 build**；④ 等一次构建周期后复查。
+> - **本轮排除项实测结果（全部通过）**：**0 个符号链接**（mode 120000）、**0 个可执行位**（100755）、**645 个文件**、内容总体积 **89.2 MB**（对比上轮 81.8 MB，增量与新增内容 + `search-index.json` 由 19.7 MB 涨到 22.4 MB 相符）、最大文件 `search-index.json` 22.4 MB、**`.nojekyll` 在位**、**无大小写不敏感重名**、**无超长路径**、**远端 gh-pages clone 仅 19M 且很快**（排除「clone 变慢导致超时」）。
+> - ⚠️ **仍建议做坑 66 的「决定性实验」**（推上一次已知可构建的旧产物再触发构建）——它才是**彻底**分开「内容问题」与「平台问题」的证据；**本轮没做该实验**（成本约一次完整 build + 一次 push + 一个构建周期），只用排除项清单把产物侧的可能性排到很低，结论仍属「强烈指向平台侧」而非「已证明平台侧」。
+> - **GitHub Status 面板显示 Pages `operational` 也不构成反证**——大面板只报大故障，覆盖不到这类退化（本轮再次验证：Pages operational，同时构建连续 errored）。
+> - **站点内容的安全边界（重要）**：若本轮改动**只在 `skills/` 与 `contributors/`**（不在 Docusaurus 站点构建范围内），则**再次部署即使 Pages 构建失败，也不会影响线上已发布的内容**（构建失败时 Pages 保留上一版已发布内容）——**所以「补台账 → 再部署」是低风险动作**；但若改动落在 `docs/`，则构建失败期间线上会停留在旧版本，需按上面的顺序重触发。
+> **坑 152（GFM 表格行里多出来的一个管道，会把「最后一列」静默丢弃——lint / spec-audit / build 三道门禁全查不出来，要用「GitHub markdown API」当渲染裁判）**：2026-12-14 实测，`skills/question-bank-refresh/references/sources.md` 的**已知缺口表**有 **73 个数据行**，其中 **11 行多了一个管道**（`| 缺口 | 影响 | 应对 |` 是 3 列，这些行却有 **4 个单元格**）——**多出来的那个单元格正好是「应对」列的内容**（`不用录` / `不录`）。
+> - **GFM 的行为（规范原文）**：「The remainder of the table's rows may vary in the number of cells. If a row has fewer cells than the header row, empty cells are inserted. **If a row has more, the excess is ignored.**」→ **超出的第 4 格被直接丢掉**，于是这些行在 GitHub 上的「应对」列**是空的**，内容沉到了被忽略的格子里。**页面能正常渲染、看不出报错，但内容没了。**
+> - **三道门禁为什么全绿**：① `question-lint.js` 只查锚点与重复 slug；② `spec-audit.py` 查 TOC 纯净度 / MDX 转义 / 模板占位符 / 字数；③ `npm run build` 只管 `docs/` 下的 MDX——**`skills/` 与 `contributors/` 根本不进站点构建**（坑 26），所以构建不可能发现它。
+> - **可靠的判据（不是「数管道」，而是「问渲染器」）**：**用 GitHub 自己的 markdown 渲染器当裁判**，数输出的 `<td>` 个数：
+>   ```bash
+>   python3 - <<'PY' > /tmp/md.json
+>   import json
+>   from pathlib import Path
+>   lines=Path("skills/question-bank-refresh/references/sources.md").read_text(encoding="utf-8").split("\n")
+>   print(json.dumps({"text":"\n".join([lines[88], lines[89], lines[152]]), "mode":"gfm"}))
+>   PY
+>   gh api markdown --input /tmp/md.json | grep -oE "<td[^>]*>" | wc -l    # 期望 = 数据行数 × 表头列数
+>   ```
+>   **修法**：把「影响」列被误拆开的那一根管道删掉（**合并两段文字时补一个分号，别留下悬空的句子**），让每行回到 **表头列数** 个单元格。2026-12-14 实测：修前 1 行数据 → 渲染出 3 个 `<td>`（应对列消失）；修后 → 渲染出 3 个 `<td>` 且第 3 格就是「不用录」。
+> - **与坑 102 / 138 的关系**：坑 102 是「**表中间插空行**会让表格整个截断」；坑 138 是「**行内代码里的 `|`** 会被当成单元格分隔符」；本条是「**作者手多打了一根管道**，把一列挤成两列、最后一列被 GFM 忽略」。三者症状不同、判据也不同：**前两者看源码能看出来，本条必须看渲染结果**。
+> - **通用纪律**：任何多列 Markdown 表，**改完都要用渲染器数一遍 `<td>`**——「源码看起来像对的」和「渲染出来是对的」是两件事。
 
 ---
 
