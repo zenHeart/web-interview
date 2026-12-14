@@ -1084,7 +1084,7 @@ git push origin feature/question-bank-refresh
 > - **站点内容的安全边界（重要）**：若本轮改动**只在 `skills/` 与 `contributors/`**（不在 Docusaurus 站点构建范围内），则**再次部署即使 Pages 构建失败，也不会影响线上已发布的内容**（构建失败时 Pages 保留上一版已发布内容）——**所以「补台账 → 再部署」是低风险动作**；但若改动落在 `docs/`，则构建失败期间线上会停留在旧版本，需按上面的顺序重触发。
 > **坑 152（GFM 表格行里多出来的一个管道，会把「最后一列」静默丢弃——lint / spec-audit / build 三道门禁全查不出来，要用「GitHub markdown API」当渲染裁判）**：2026-12-14 实测，`skills/question-bank-refresh/references/sources.md` 的**已知缺口表**有 **73 个数据行**，其中 **11 行多了一个管道**（`| 缺口 | 影响 | 应对 |` 是 3 列，这些行却有 **4 个单元格**）——**多出来的那个单元格正好是「应对」列的内容**（`不用录` / `不录`）。
 > - **GFM 的行为（规范原文）**：「The remainder of the table's rows may vary in the number of cells. If a row has fewer cells than the header row, empty cells are inserted. **If a row has more, the excess is ignored.**」→ **超出的第 4 格被直接丢掉**，于是这些行在 GitHub 上的「应对」列**是空的**，内容沉到了被忽略的格子里。**页面能正常渲染、看不出报错，但内容没了。**
-> - **三道门禁为什么全绿**：① `question-lint.js` 只查锚点与重复 slug；② `spec-audit.py` 查 TOC 纯净度 / MDX 转义 / 模板占位符 / 字数；③ `npm run build` 只管 `docs/` 下的 MDX——**`skills/` 与 `contributors/` 根本不进站点构建**（坑 26），所以构建不可能发现它。
+> - **三道门禁为什么全绿**：① `question-lint.js` 只查锚点与重复 slug；② `spec-audit.py` 查 TOC 纯净度 / MDX 转义 / 模板占位符 / 字数；③ `npm run build` 只管 `docs/` 下的 MDX——**`skills/` 不进站点构建**（坑 26），所以构建不可能发现它。⚠️ **`contributors/` 是进构建的**（坑 153 更正），那里的表格 bug **线上用户可见**。
 > - **可靠的判据（不是「数管道」，而是「问渲染器」）**：**用 GitHub 自己的 markdown 渲染器当裁判**，数输出的 `<td>` 个数：
 >   ```bash
 >   python3 - <<'PY' > /tmp/md.json
@@ -1098,6 +1098,16 @@ git push origin feature/question-bank-refresh
 >   **修法**：把「影响」列被误拆开的那一根管道删掉（**合并两段文字时补一个分号，别留下悬空的句子**），让每行回到 **表头列数** 个单元格。2026-12-14 实测：修前 1 行数据 → 渲染出 3 个 `<td>`（应对列消失）；修后 → 渲染出 3 个 `<td>` 且第 3 格就是「不用录」。
 > - **与坑 102 / 138 的关系**：坑 102 是「**表中间插空行**会让表格整个截断」；坑 138 是「**行内代码里的 `|`** 会被当成单元格分隔符」；本条是「**作者手多打了一根管道**，把一列挤成两列、最后一列被 GFM 忽略」。三者症状不同、判据也不同：**前两者看源码能看出来，本条必须看渲染结果**。
 > - **通用纪律**：任何多列 Markdown 表，**改完都要用渲染器数一遍 `<td>`**——「源码看起来像对的」和「渲染出来是对的」是两件事。
+
+> **坑 153（`contributors/` 目录**是站点构建的一部分**——坑 152 里「`skills/` 与 `contributors/` 根本不进站点构建」这句对 `contributors/` 是错的；且行内代码里的 `|` 在这里会**静默丢列**而不是让 build 炸）**：2026-12-15 实测（同时更正前文）：
+> - **更正前文**：`docusaurus.config.ts` 第 92–100 行有第二个 docs 插件 `id: 'contributors'` / `path: 'contributors'` / `routeBasePath: 'contributors'`，第 39 行的 `docsRouteBasePath` 也含 `'/contributors'`。→ **`contributors/authoritative-sources.md` 会渲染成线上真实页面**（`/contributors/authoritative-sources/`），**那里的表格 bug 是线上用户可见的**，不是内部文档瑕疵；坑 26 的原话「`skills/` 下的改动不进站点构建」仍然成立。
+> - **坑 138 的另一半（此前没记录）**：坑 138 说行内代码里的 `|` 会让 `npm run build` 报 MDX 编译失败——**那只是碎片恰好含 MDX 非法语法（如 `{...}` 花括号）时的表现**。2026-12-15 实测另一个实例：`contributors/authoritative-sources.md` 里「RAG 检索侧指标口径」那行，公式写成行内代码 `` `|召回的相关上下文数| / |参考上下文总数|` ``——**4 个竖线把一行切成 9 段**，表头只有 4 列 → GFM「超出列数即忽略」→ **`question-lint` 绿、`spec-audit` 绿、`npm run build` 绿**（碎片里没有花括号，MDX 解析得了），**但线上该行的「常见错误写法」与「核对入口」两列是空的**，第 2/3 格只剩「公式 `」「召回的相关上下文数」「/」这类碎片。→ **同一个根因有三种表现：炸 build（坑 138）、静默丢列（坑 152）、静默错位（本条），判据统一是「问渲染器」。**
+> - **判据（坑 152 的那套，两处复用）**：① 用 GitHub markdown API 当裁判（`gh api markdown --input` + 数 `<td>`）；② **或者直接数构建产物里的 `<td>`**——后者能顺带验证真实渲染效果，且不用联网：`python3 -c "import re;h=open('build/contributors/authoritative-sources/index.html',encoding='utf-8').read();…" `。2026-12-15 实测：修前该表 116 行里目标行的 4 个 `<td>` **内容是错位碎片**（第 4 格内容整个消失）；修后 **118 行全部是 4 列、目标行四格内容完全正确**。
+> - **修法**：**表格单元格的行内代码里一律不写竖线**——除法写成「÷」或「除以」；确实要保留就写成 `\|` 并在代码跨度外补一句说明。
+
+> **坑 154（Node 的 `console.assert` 失败时**不会**让进程以非零退出码结束——用它做夹具断言，「全绿」就是无效证据）**：2026-12-15 实测：本轮 4 道题的代码示例第一版都用 `console.assert(...)` 判失败，**跑出来退出码全是 0**，看着像「全绿」，**但断言其实是失败的**——`console.assert` 只往 stderr 打一行 `Assertion failed`，**不抛异常、不改退出码**。→ **处置**：① 夹具里**自己写 `assert(cond, msg)`，失败时 `throw new Error(msg)`，或 `console.error(msg); process.exit(1)`**；② 门禁脚本判断「夹具通过」**必须看退出码**，不要只看 stdout/stderr 有没有 `Assertion failed`；③ 这与坑 150 / 坑 115 是同一条纪律的两个侧面——**断言既要绑定「可观察的不变量」，也要真的能让进程变红**。
+
+> **坑 155（用 heredoc 把中文脚本喂给 `python3 -` 会直接 `SyntaxError: Non-UTF-8 code`——中文脚本一律先落盘再执行）**：2026-12-15 实测：`python3 - <<'PY' … PY` 的脚本正文只要含中文，Python 读 stdin 时会按源码文件的方式按行解码，**遇到非 UTF-8 字节就报 `SyntaxError: Non-UTF-8 code starting with '\xe6'`**（`\xe6` 是中文 UTF-8 首字节）——**整段脚本一行都跑不了**。→ **处置**：**用编辑器 / `write` 工具把脚本写成文件再 `python3 /tmp/xxx.py`**，不要用 heredoc 传中文。→ **与坑 33 / 坑 101 的区别**：那两条是 `cat >> file <<'EOF'` / 脚本**写中文文件**时**静默写坏**（变成 U+FFFD，必须靠扫描才能发现）；**本条是硬报错、一眼看见**。**症状不同、判据不同，但根因同源：中文 + shell 管道。**
 
 ---
 

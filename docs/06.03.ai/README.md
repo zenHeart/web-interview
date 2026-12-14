@@ -15,6 +15,7 @@ graph TB
         T0_2["自回归 Next-Token 机制 vs 确定性 UI 状态机"]
         T0_3["Prompt Engineering 体系与采样参数 (Temperature/Top-P)"]
         T0_4["Token 计量与长上下文动态预算管理 (Context Budget)"]
+        T0_5["上下文工程 (Context Engineering)：注意力预算、最小高信噪比集合与三条对策"]
     end
 
     subgraph Tier1["Tier 1: 大模型原理与前端认知 (01.llm-basics.md)"]
@@ -96,6 +97,7 @@ graph TB
         T3_39["多 Agent 委派深度上限与环检测：防乒乓与原样退回禁令"]
         T3_40["个人信息删除的跨层清点与处置分档：派生副本、停止处理与删除回执"]
         T3_41["Agent Loop 终止判据：tool_calls 与最终回答标记的信号冲突与优先级"]
+        T3_42["脱敏与可排查性：分级脱敏、原始值哈希取证与只追加审计哈希链"]
     end
 
     subgraph Tier4["Tier 4: 协议生态与质量工程 (04.protocols-ecosystem.md)"]
@@ -180,6 +182,8 @@ graph TB
         T5_41["推理服务容量与并发拐点：KV Cache 显存决定上限与压测判据"]
         T5_42["思考预算：提示词管不住推理量，档位与硬上限由调度层给"]
         T5_43["记忆的离线巩固：以原始 transcript 为 ground truth 回溯校验与重写"]
+        T5_44["意图路由分层：规则 → 微调小模型 → 大模型的降级与下沉门槛"]
+        T5_45["记忆的遗忘与淘汰：TTL、聚类去重、衰减打分与制度性保留"]
     end
 
     subgraph Tier6["Practical Capstone: 白板手写实战 (coding.md)"]
@@ -217,6 +221,7 @@ graph TB
 - `{#p0-what-is-llm-autoregressive}`：什么是大语言模型（LLM）？什么是自回归机制（Next-Token Prediction）？给传统前端带来了什么根本挑战？
 - `{#p0-prompt-engineering-parameters}`：什么是 Prompt Engineering？System Prompt 与 User Prompt 有何区别？采样参数（Temperature / Top-P）如何影响输出？
 - `{#p1-token-budget-window-management}`：前端在处理多轮长上下文交互时，如何设计合理的 Token 计量与动态预算管理机制？
+- `{#p0-context-engineering-vs-prompt-engineering}`：什么是 Context Engineering？它和 Prompt Engineering 的边界在哪？为什么「上下文越多越好」是错的？
 
 ### [01. 大模型原理与前端认知 (LLM Basics & Principles)](./01.llm-basics.md)
 - `{#p0-transformer-self-attention-for-fe}`：前端工程师需要了解的 Transformer 架构：什么是 Self-Attention（自注意力机制）？多头注意力（Multi-Head Attention）解决了什么？
@@ -297,6 +302,7 @@ graph TB
 - `{#p1-ai-data-deletion-right-to-erasure}`：用户要求删除自己的数据时，检索索引、缓存、评测集和已经训练进模型的部分分别要怎么处理？
 - `{#p1-agent-loop-termination-signal-precedence}`：自己用 Java 写一个基础 Agent Loop：模型返回的 tool_calls 和「最终回答」同时存在时，循环该以哪个为准？
 - `{#p1-multi-agent-token-economics-and-when-not-to-scale}`：多 Agent 系统比单 Agent 贵十几倍 token，什么时候这钱才值得花？怎么算这笔账？
+- `{#p1-agent-redaction-audit-forensics-chain}`：敏感数据脱敏后就查不出问题了怎么办？脱敏、取证和审计这条链怎么设计才不丢可排查性？
 
 ### [04. 协议生态与质量工程 (Protocols & Ecosystem)](./04.protocols-ecosystem.md)
 - `{#p0-mcp-protocol-frontend}`：Model Context Protocol (MCP) 协议在前端是如何工作的？它与传统 Function Calling 有什么区别？
@@ -385,6 +391,8 @@ graph TB
 - `{#p1-multimodal-doc-parsing-cross-modal-retrieval}`：PPT、图文混排 PDF 这类多模态文档灌进知识库，解析层要额外做什么？把图片转成文字描述再向量化会引入什么新问题？
 - `{#p1-agent-thinking-budget-harness-control}`：模型的「思考预算」该怎么管？为什么「少思考多执行」写在提示词里没用，必须由调度层设上限？
 - `{#p1-agent-memory-offline-consolidation-dreaming}`：Agent 的记忆只靠交互中累积够吗？为什么还要在交互之外做一次「巩固」，拿原始对话记录反过来校验记忆？
+- `{#p1-agent-intent-routing-layering-and-downshift}`：Agent 怎么判断用户意图？用大模型、用 skill 规则还是微调小模型？什么时候该把路由「下沉」？
+- `{#p1-agent-memory-forgetting-and-eviction-policy}`：Agent 的记忆库越写越大，怎么决定「忘掉什么」？TTL、衰减淘汰和制度性保留怎么配合？
 
 ### [实战白板与综合手写 (Coding Practice)](./coding.md)
 - `{#p0-coding-agent-loop}`：手写实现一个包含工具调用与终止条件的最小 Agent 运行时循环（Agent Loop）？
