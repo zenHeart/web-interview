@@ -53,6 +53,7 @@ graph TB
         T2_5["流式并发打断：排队、打断与最终渲染顺序保证"]
         T2_6["流式 ASR 的临时结果与最终结果：稳定前缀渲染"]
         T2_7["流式背压与流控：SSE 无背压通道、有界缓冲与语义边界切分"]
+        T2_8["文本与结构化内容混流的定序契约：槽位 index、原子渲染与续传游标"]
     end
 
     subgraph Tier3["Tier 3: 智能体工程与前端载体 (03.agent-engineering.md)"]
@@ -258,6 +259,7 @@ graph TB
 - `{#p0-streaming-concurrent-request-interrupt}`：流式回复还没输出完，用户又发来一条新消息，前端怎么打断、怎么排队、怎么保证最终渲染顺序？
 - `{#p1-streaming-asr-partial-final}`：流式语音转写里，临时结果和最终结果有什么区别？前端怎么渲染才不会一直抖？
 - `{#p1-sse-streaming-backpressure-flow-control}`：模型生成得比用户看得快，SSE 流式响应该怎么背压？下游读得慢时数据堆在哪？
+- `{#p1-streaming-text-structured-mixed-ordering}`：大模型的流式响应里，文本增量和工具结果卡片是混着下发的、到达时刻还不一样，前端怎么保证渲染既不错位也不少块？
 
 ### [03. 智能体工程与前端载体 (Agent Engineering & Harness)](./03.agent-engineering.md)
 - `{#p0-what-is-agent-core-elements}`：什么是智能体（Agent）？Agent 的四大核心要素（LLM 大脑、规划 Planning、记忆 Memory、工具 Tools）是什么？

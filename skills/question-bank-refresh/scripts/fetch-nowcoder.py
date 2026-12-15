@@ -48,9 +48,85 @@ def fetch(url: str, timeout: int = 30) -> str:
     return data.decode("utf-8", "replace")
 
 
+def own_body(html: str) -> str:
+    """取**本帖自己的**正文（坑 157）。
+
+    唯一可靠入口是 `prefetchData[*].ssrCommonData.contentData`（其 `title` 与页面
+    `<title>` 一致）。页面里还有 `similarRecommend[i].momentData`——那是**相关推荐
+    帖**的正文，常常比本帖正文更长；按「最长的 content 字段」取值会把**别的帖子的
+    正文**当成本帖正文（实测把一篇 2022 年的无关帖当成了 2026 年面经帖的正文）。
+    """
+    marker = "window.__INITIAL_STATE__"
+    if marker not in html:
+        return ""
+    i = html.index(marker)
+    j = html.index("=", i) + 1
+    k = j
+    while k < len(html) and html[k] in " \t\r\n":
+        k += 1
+    if k >= len(html) or html[k] != "{":
+        return ""
+    depth = 0
+    instr = False
+    esc = False
+    raw = ""
+    for p in range(k, len(html)):
+        ch = html[p]
+        if instr:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                instr = False
+            continue
+        if ch == '"':
+            instr = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                raw = html[k:p + 1]
+                break
+    if not raw:
+        return ""
+    try:
+        st = json.loads(raw)
+    except Exception:
+        return ""
+    pd = st.get("prefetchData")
+    entries = list(pd.values()) if isinstance(pd, dict) else (pd or [])
+    cands = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        cd = (entry.get("ssrCommonData") or {}).get("contentData")
+        if isinstance(cd, dict) and isinstance(cd.get("content"), str) and cd["content"]:
+            cands.append(cd)
+    if not cands:
+        # contentData 存在但正文为空 = 帖子已删除 / 不可见（showMessage「内容不存在」）；
+        # 没有 contentData = 通用壳页 / 频控页。两种情况都**没有本帖正文**，
+        # 绝不退回「取全页最长的 content 字段」——那是相关推荐帖的正文（坑 157）。
+        return ""
+    tm = re.search(r"<title>(.*?)</title>", html, re.S)
+    norm = (re.sub(r"<[^>]+>", "", tm.group(1)).strip() if tm else "").replace("_牛客网", "").strip()
+    for cd in cands:
+        if norm and (cd.get("title") or "").strip() == norm:
+            return cd["content"]
+    return max(cands, key=lambda c: len(c["content"]))["content"]
+
+
 def extract_blocks(html: str) -> list[str]:
-    """按 desc / content / richText 抽取正文块，去重保长。"""
+    """按 desc / content / richText 抽取正文块，去重保长。
+
+    坑 157：**本帖自己的正文排在最前**（`own_body` 取到的），其余块是页面上的
+    相关推荐帖 / 热榜条目，只适合做定向 grep 时的旁证，**不能当本帖正文引用**。
+    """
     out: list[str] = []
+    own = own_body(html)
+    if own:
+        out.append(own)
     for field in ("desc", "content", "richText"):
         for m in re.finditer(r'"%s":"((?:[^"\\]|\\.)*)"' % field, html):
             try:
@@ -65,14 +141,20 @@ def extract_blocks(html: str) -> list[str]:
             t = re.sub(r"\n{2,}", "\n", t).strip()
             if t:
                 out.append(t)
-    # 去重（保留最长）
+    # 去重（保留最长），但**保持 own_body 在最前**
+    head = []
+    tail = []
     seen: set[str] = set()
-    uniq: list[str] = []
     for s in sorted(out, key=len, reverse=True):
-        if s not in seen:
-            seen.add(s)
-            uniq.append(s)
-    return uniq
+        if s in seen:
+            continue
+        seen.add(s)
+        if own and s == own:
+            continue
+        tail.append(s)
+    if own:
+        head.append(own)
+    return head + tail
 
 
 def main() -> int:

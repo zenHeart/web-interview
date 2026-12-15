@@ -76,7 +76,7 @@ const PORT = process.env.PORT || 3000
 app.listen(PORT, () => {
   console.log('🚀 HTTP 资源请求模拟服务已启动')
   console.log(`📊 服务地址: http://localhost:${PORT}`)
-  console.log('� 可用接口:')
+  console.log('📋 可用接口:')
   console.log('   GET  /api/fast   - 快速响应')
   console.log('   GET  /api/slow   - 慢速响应')
   console.log('   GET  /api/large  - 大数据响应')
