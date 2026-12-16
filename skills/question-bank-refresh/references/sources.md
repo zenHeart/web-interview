@@ -755,4 +755,10 @@
   - 「**OpenAI Agents API 托管化 vs 自建 Harness 的差异**」→ **缺可引用的官方口径**（`extensions/experimental/hosted_multi_agent` 的文档是自动生成的桩，无正文），**不录**。
   - 「**多模态 RAG 检索侧的跨模态同库干扰**」→ 仍**缺 L0**，维持上轮「不录」。
 - **下一轮选题建议**：① **牛客搜索页继续换「工程动词型」关键词族**——本轮 6 组里 5 组命中、得 96 个新 id，**比「Agent 面经」泛词有效得多**；② **`mianjing.json` 与 L2 题库仓不必再轮询**（已连续多轮确认停更）；③ **Hub 主站不必再比对**（字节数连续三轮不变，50 个 section 已全开采）；④ **补 L0**：OpenAI Agents SDK 的 `experimental/hosted_multi_agent` 目前只有桩文档，若官方补上正文即可评估「托管 vs 自建」方向；⑤ **`repos/vercel-ai` 的 `packages/ai/src/test/` 还没挖完**——`decision-mock-model-v4.ts` / `extraction-mock-model-v4.ts` / `mock-sandbox.ts` 这几个**专用假模型**是「按用途造假模型」的一手素材，尚未用尽。
+- **同日的存量渲染缺陷修复（6 个页面 / 10 处塌陷表格，见坑 162）**：
+  - **发现方式**：新写 `skills/question-bank-refresh/scripts/table-lint.py`，build 模式扫构建产物 → **6 个页面、10 处**表格塌成了裸管道段落；`question-lint` / `spec-audit` / `npm run build` **三道门禁全绿**。
+  - **两类根因**：① **分隔行缺失**（9 处）——`docs/06.01.engineering/07.security.md` 的 5 张表、`docs/02.html/00.concept.md`、`docs/02.html/03.ui-event.md`、`docs/05.02.vue/02.01.component.md`、`docs/11.paradigm/01.oop.md` 各 1 张；② **分隔行列数 ≠ 表头列数**（1 处）——`docs/03.css/03.value.md` 的 `display:none` 对照表（表头 3 列 / 分隔行 4 列）。
+  - **修法**：只在表头行下方**补一行** `| --- | --- | …`（列数与表头一致），或把分隔行改成与表头等列；**正文一字未改**。
+  - **复现判据**：GFM 规则经 `gh api markdown` 与仓库自带 `remark-parse` + `remark-gfm` 双路对照确认——**分隔行的单元格数必须等于表头行**，否则整表塌陷。
+  - **检测器已入库**：`scripts/table-lint.py`（build 模式零误报 / `--source` 模式定位 file:line），并写入坑 162 与技能「参考」清单。**每轮上线前必跑**。
 
