@@ -43,6 +43,7 @@ graph TB
         T1_22["多模态对齐 (VLM)：CLIP 对比学习与 LLaVA 视觉指令微调的两阶段"]
         T1_23["幻觉检测与度量：事实性 vs 忠实性、原子事实判定与度量选型"]
         T1_24["蒸馏的教师/学生上下文错配：特权信息、思考塌缩与 OPSD 修正"]
+        T1_25["私有化部署 vs 公有 API 的选型账：固定成本、盈亏平衡利用率与来源抽象"]
     end
 
     subgraph Tier2["Tier 2: 流式交互与生成式 UI (02.ui-interaction.md)"]
@@ -188,6 +189,7 @@ graph TB
         T5_43["记忆的离线巩固：以原始 transcript 为 ground truth 回溯校验与重写"]
         T5_44["意图路由分层：规则 → 微调小模型 → 大模型的降级与下沉门槛"]
         T5_45["记忆的遗忘与淘汰：TTL、聚类去重、衰减打分与制度性保留"]
+        T5_46["文档切块策略与失效边界：语义/结构边界、超大单文档与上下文增强"]
     end
 
     subgraph Tier6["Practical Capstone: 白板手写实战 (coding.md)"]
@@ -253,6 +255,7 @@ graph TB
 - `{#p1-hallucination-detection-faithfulness-metrics}`：线上大模型的回答经常「读起来对、其实在编」。除了在提示词里加防线，你打算怎么检测出它编没编？「事实性幻觉」和「忠实性幻觉」该怎么分，各自用什么指标度量？
 - `{#p1-distillation-teacher-student-context-mismatch}`：蒸馏小模型时教师能看完整答案、学生只能看压缩上下文，会出什么问题？怎么修？
 - `{#p1-grpo-entropy-collapse-and-dynamic-sampling}`：RL 训练时组内奖励方差趋近于 0、梯度消失，是哪里出了问题？Dynamic Sampling 和 Clip-Higher 分别在治什么病？
+- `{#p1-self-hosted-llm-vs-cloud-api-tradeoff}`：公司要决定大模型是私有化部署还是直接调公有 API，这笔账该怎么算？
 
 ### [02. 流式交互与生成式 UI (Streaming & Generative UI)](./02.ui-interaction.md)
 - `{#p0-ai-streaming-render}`：前端如何实现类似 ChatGPT 的打字机流式响应？SSE 与 Fetch ReadableStream 该如何选择？
@@ -401,6 +404,7 @@ graph TB
 - `{#p1-agent-memory-offline-consolidation-dreaming}`：Agent 的记忆只靠交互中累积够吗？为什么还要在交互之外做一次「巩固」，拿原始对话记录反过来校验记忆？
 - `{#p1-agent-intent-routing-layering-and-downshift}`：Agent 怎么判断用户意图？用大模型、用 skill 规则还是微调小模型？什么时候该把路由「下沉」？
 - `{#p1-agent-memory-forgetting-and-eviction-policy}`：Agent 的记忆库越写越大，怎么决定「忘掉什么」？TTL、衰减淘汰和制度性保留怎么配合？
+- `{#p1-rag-chunking-strategy-and-failure-boundary}`：RAG 知识库的文档只能按固定 token 数切块吗？面对超长文档、混排表格和代码，切块策略该怎么选？
 
 ### [实战白板与综合手写 (Coding Practice)](./coding.md)
 - `{#p0-coding-agent-loop}`：手写实现一个包含工具调用与终止条件的最小 Agent 运行时循环（Agent Loop）？
