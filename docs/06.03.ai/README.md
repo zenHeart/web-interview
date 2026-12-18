@@ -102,6 +102,7 @@ graph TB
         T3_41["Agent Loop 终止判据：tool_calls 与最终回答标记的信号冲突与优先级"]
         T3_42["脱敏与可排查性：分级脱敏、原始值哈希取证与只追加审计哈希链"]
         T3_43["沙箱抽象层：容器不是沙箱、Manifest/Session/Snapshot 三层契约与 backend 决定的隔离"]
+        T3_44["受控编辑：改权重 vs 改记忆的选型判据与编辑成功/局部性/泛化性三指标"]
     end
 
     subgraph Tier4["Tier 4: 协议生态与质量工程 (04.protocols-ecosystem.md)"]
@@ -143,6 +144,7 @@ graph TB
         T4_36["多厂商模型接口互操作：Open Responses 的 items、语义化流式事件与能力矩阵"]
         T4_37["运行内工具目录快照：不可变目录、版本路由与历史任务恢复"]
         T4_38["假模型测试的边界：验控制流不验模型智能与断言写法纪律"]
+        T4_39["MCP 并发请求的响应关联：id 关联、乱序容忍与 Notification 无响应语义"]
     end
 
     subgraph Tier5["Tier 5: 端侧推理与底层运行机制 (05.runtime-internals.md)"]
@@ -190,6 +192,8 @@ graph TB
         T5_44["意图路由分层：规则 → 微调小模型 → 大模型的降级与下沉门槛"]
         T5_45["记忆的遗忘与淘汰：TTL、聚类去重、衰减打分与制度性保留"]
         T5_46["文档切块策略与失效边界：语义/结构边界、超大单文档与上下文增强"]
+        T5_47["记忆系统的度量：按能力轴拆解与召回率/精确率/错误引用率/成本四维拉扯"]
+        T5_48["长期记忆的召回时机：显式依赖、任务依赖与实体命中三类触发源"]
     end
 
     subgraph Tier6["Practical Capstone: 白板手写实战 (coding.md)"]
@@ -313,6 +317,7 @@ graph TB
 - `{#p1-multi-agent-token-economics-and-when-not-to-scale}`：多 Agent 系统比单 Agent 贵十几倍 token，什么时候这钱才值得花？怎么算这笔账？
 - `{#p1-agent-redaction-audit-forensics-chain}`：敏感数据脱敏后就查不出问题了怎么办？脱敏、取证和审计这条链怎么设计才不丢可排查性？
 - `{#p1-agent-sandbox-abstraction-vs-container-isolation}`：Agent 要执行模型生成的代码时，「沙箱」这层抽象应该长什么样？Docker 容器能直接当沙箱用吗？
+- `{#p1-model-editing-vs-memory-store}`：让模型记住一个新事实，该改权重还是改记忆？「受控编辑」到底受什么控？
 
 ### [04. 协议生态与质量工程 (Protocols & Ecosystem)](./04.protocols-ecosystem.md)
 - `{#p0-mcp-protocol-frontend}`：Model Context Protocol (MCP) 协议在前端是如何工作的？它与传统 Function Calling 有什么区别？
@@ -354,6 +359,7 @@ graph TB
 - `{#p1-open-responses-multi-provider-api-interop}`：同一个 Agent 要同时接 OpenAI、Anthropic、Gemini 三家的模型，接口互操作该怎么做？Open Responses 规范解决了什么、没解决什么？
 - `{#p1-tool-catalog-snapshot-run-consistency}`：动态加载工具时，怎么保证一次 Agent 运行里的工具定义不会中途漂移？
 - `{#p1-agent-fake-llm-testing-boundary}`：用假模型（Fake LLM）测 Agent，能验证什么、不能验证什么？断言该写在哪一层？
+- `{#p1-mcp-concurrent-request-correlation}`：MCP 客户端并发发多个请求，响应乱序回来怎么对上号？
 
 ### [05. 端侧推理与底层运行机制 (Runtime & Internals)](./05.runtime-internals.md)
 - `{#p1-browser-webgpu-llm}`：浏览器端侧如何运行轻量大模型？WebGPU 与 Transformers.js / WebLLM 的底层推理机制是什么？
@@ -405,6 +411,8 @@ graph TB
 - `{#p1-agent-intent-routing-layering-and-downshift}`：Agent 怎么判断用户意图？用大模型、用 skill 规则还是微调小模型？什么时候该把路由「下沉」？
 - `{#p1-agent-memory-forgetting-and-eviction-policy}`：Agent 的记忆库越写越大，怎么决定「忘掉什么」？TTL、衰减淘汰和制度性保留怎么配合？
 - `{#p1-rag-chunking-strategy-and-failure-boundary}`：RAG 知识库的文档只能按固定 token 数切块吗？面对超长文档、混排表格和代码，切块策略该怎么选？
+- `{#p1-agent-memory-eval-metrics}`：Agent 的记忆系统怎么证明「真的有用」？度量口径要拆成哪几个维度？
+- `{#p1-agent-memory-recall-timing}`：长期记忆什么时候该召回？按需检索的触发时机怎么设计？
 
 ### [实战白板与综合手写 (Coding Practice)](./coding.md)
 - `{#p0-coding-agent-loop}`：手写实现一个包含工具调用与终止条件的最小 Agent 运行时循环（Agent Loop）？
