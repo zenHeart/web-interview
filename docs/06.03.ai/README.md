@@ -103,6 +103,8 @@ graph TB
         T3_42["脱敏与可排查性：分级脱敏、原始值哈希取证与只追加审计哈希链"]
         T3_43["沙箱抽象层：容器不是沙箱、Manifest/Session/Snapshot 三层契约与 backend 决定的隔离"]
         T3_44["受控编辑：改权重 vs 改记忆的选型判据与编辑成功/局部性/泛化性三指标"]
+        T3_45["Plan Mode 运行时契约：规划态只读收缩、shell 三档审批与计划工件交接"]
+        T3_46["Computer Use 动作闭环：观察-动作-执行-验证、坐标换算与结构化接口选型"]
     end
 
     subgraph Tier4["Tier 4: 协议生态与质量工程 (04.protocols-ecosystem.md)"]
@@ -145,6 +147,7 @@ graph TB
         T4_37["运行内工具目录快照：不可变目录、版本路由与历史任务恢复"]
         T4_38["假模型测试的边界：验控制流不验模型智能与断言写法纪律"]
         T4_39["MCP 并发请求的响应关联：id 关联、乱序容忍与 Notification 无响应语义"]
+        T4_40["自报能力的验证：manifest / Agent Card 只作发现、探针与产物验收分层"]
     end
 
     subgraph Tier5["Tier 5: 端侧推理与底层运行机制 (05.runtime-internals.md)"]
@@ -318,6 +321,8 @@ graph TB
 - `{#p1-agent-redaction-audit-forensics-chain}`：敏感数据脱敏后就查不出问题了怎么办？脱敏、取证和审计这条链怎么设计才不丢可排查性？
 - `{#p1-agent-sandbox-abstraction-vs-container-isolation}`：Agent 要执行模型生成的代码时，「沙箱」这层抽象应该长什么样？Docker 容器能直接当沙箱用吗？
 - `{#p1-model-editing-vs-memory-store}`：让模型记住一个新事实，该改权重还是改记忆？「受控编辑」到底受什么控？
+- `{#p1-agent-plan-mode-readonly-planning-contract}`：Agent 的 Plan Mode 和直接开干有什么区别？为什么规划阶段要把工具权限收紧成只读？计划写完之后怎么交接给执行？
+- `{#p1-agent-computer-use-vs-structured-interfaces}`：Computer Use 是怎么让模型操作电脑的？什么场景该用它、什么场景该改用 API 或 DOM？本地跑和云端跑有什么差别？
 
 ### [04. 协议生态与质量工程 (Protocols & Ecosystem)](./04.protocols-ecosystem.md)
 - `{#p0-mcp-protocol-frontend}`：Model Context Protocol (MCP) 协议在前端是如何工作的？它与传统 Function Calling 有什么区别？
@@ -360,6 +365,7 @@ graph TB
 - `{#p1-tool-catalog-snapshot-run-consistency}`：动态加载工具时，怎么保证一次 Agent 运行里的工具定义不会中途漂移？
 - `{#p1-agent-fake-llm-testing-boundary}`：用假模型（Fake LLM）测 Agent，能验证什么、不能验证什么？断言该写在哪一层？
 - `{#p1-mcp-concurrent-request-correlation}`：MCP 客户端并发发多个请求，响应乱序回来怎么对上号？
+- `{#p1-agent-self-declared-capability-verification}`：Agent 之间靠 manifest / Agent Card 互相发现能力，可那些都是对方自己写的。凭什么信？怎么验证对方「说自己能做」是真的？
 
 ### [05. 端侧推理与底层运行机制 (Runtime & Internals)](./05.runtime-internals.md)
 - `{#p1-browser-webgpu-llm}`：浏览器端侧如何运行轻量大模型？WebGPU 与 Transformers.js / WebLLM 的底层推理机制是什么？
