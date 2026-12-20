@@ -148,6 +148,10 @@ graph TB
         T4_38["假模型测试的边界：验控制流不验模型智能与断言写法纪律"]
         T4_39["MCP 并发请求的响应关联：id 关联、乱序容忍与 Notification 无响应语义"]
         T4_40["自报能力的验证：manifest / Agent Card 只作发现、探针与产物验收分层"]
+        T4_41["工具调用解析层：模型家族方言适配、结构化通道与三道执行前闸门"]
+        T4_42["评测集分层：能力评测爬坡、回归评测防退步与评测饱和"]
+        T4_43["评分器抗钻空子：目标行为 + 不变量判据与漏洞修复三道检查"]
+        T4_44["评测任务规格：Task / Environment / Expected Outcome 三段分离与可复现性"]
     end
 
     subgraph Tier5["Tier 5: 端侧推理与底层运行机制 (05.runtime-internals.md)"]
@@ -366,6 +370,10 @@ graph TB
 - `{#p1-agent-fake-llm-testing-boundary}`：用假模型（Fake LLM）测 Agent，能验证什么、不能验证什么？断言该写在哪一层？
 - `{#p1-mcp-concurrent-request-correlation}`：MCP 客户端并发发多个请求，响应乱序回来怎么对上号？
 - `{#p1-agent-self-declared-capability-verification}`：Agent 之间靠 manifest / Agent Card 互相发现能力，可那些都是对方自己写的。凭什么信？怎么验证对方「说自己能做」是真的？
+- `{#p1-tool-call-parser-model-specific-dialect}`：为什么不同模型需要不同的 Tool Call Parser？解析层怎么设计才不会被当成真实行动？
+- `{#p1-agent-eval-suite-layering-capability-regression}`：Agent 评测集怎么分层？能力评测、回归评测与安全评测各自回答什么问题？
+- `{#p1-eval-grader-integrity-anti-gaming}`：Agent 评测得分高就说明它做对了吗？怎么验证评测器本身可靠、防止被测系统钻评分空子？
+- `{#p1-agent-eval-task-spec-environment-outcome}`：一条评测任务要怎么写才可复现？Task Spec、Environment Spec、Expected Outcome 各管什么？
 
 ### [05. 端侧推理与底层运行机制 (Runtime & Internals)](./05.runtime-internals.md)
 - `{#p1-browser-webgpu-llm}`：浏览器端侧如何运行轻量大模型？WebGPU 与 Transformers.js / WebLLM 的底层推理机制是什么？
