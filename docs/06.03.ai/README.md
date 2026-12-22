@@ -56,6 +56,7 @@ graph TB
         T2_7["流式背压与流控：SSE 无背压通道、有界缓冲与语义边界切分"]
         T2_8["文本与结构化内容混流的定序契约：槽位 index、原子渲染与续传游标"]
         T2_9["流式终态三态：完成 / 未完成 / 失败与投机补齐的撤回"]
+        T2_10["SSE 断线重连的恢复与去重：可回放日志、高水位衔接与三层幂等"]
     end
 
     subgraph Tier3["Tier 3: 智能体工程与前端载体 (03.agent-engineering.md)"]
@@ -105,6 +106,7 @@ graph TB
         T3_44["受控编辑：改权重 vs 改记忆的选型判据与编辑成功/局部性/泛化性三指标"]
         T3_45["Plan Mode 运行时契约：规划态只读收缩、shell 三档审批与计划工件交接"]
         T3_46["Computer Use 动作闭环：观察-动作-执行-验证、坐标换算与结构化接口选型"]
+        T3_47["Agent 身份与用户身份分离：委派语义、冒充边界与审计三元组"]
     end
 
     subgraph Tier4["Tier 4: 协议生态与质量工程 (04.protocols-ecosystem.md)"]
@@ -152,6 +154,7 @@ graph TB
         T4_42["评测集分层：能力评测爬坡、回归评测防退步与评测饱和"]
         T4_43["评分器抗钻空子：目标行为 + 不变量判据与漏洞修复三道检查"]
         T4_44["评测任务规格：Task / Environment / Expected Outcome 三段分离与可复现性"]
+        T4_45["模型收益与 Harness 收益的归因：2×2 交叉实验、交互项与噪声门槛"]
     end
 
     subgraph Tier5["Tier 5: 端侧推理与底层运行机制 (05.runtime-internals.md)"]
@@ -278,6 +281,7 @@ graph TB
 - `{#p1-sse-streaming-backpressure-flow-control}`：模型生成得比用户看得快，SSE 流式响应该怎么背压？下游读得慢时数据堆在哪？
 - `{#p1-streaming-text-structured-mixed-ordering}`：大模型的流式响应里，文本增量和工具结果卡片是混着下发的、到达时刻还不一样，前端怎么保证渲染既不错位也不少块？
 - `{#p1-streaming-terminal-state-incomplete-vs-complete}`：模型中途断流时，前端怎么区分「正常结束」「未完成」「失败」？为什么不能把半截内容补全成正常结果？
+- `{#p1-sse-reconnect-resume-dedup-replay-log}`：SSE 断了之后怎么接回去？重连时怎么保证不重复、不丢消息，也不会重新触发一次任务？
 
 ### [03. 智能体工程与前端载体 (Agent Engineering & Harness)](./03.agent-engineering.md)
 - `{#p0-what-is-agent-core-elements}`：什么是智能体（Agent）？Agent 的四大核心要素（LLM 大脑、规划 Planning、记忆 Memory、工具 Tools）是什么？
@@ -327,6 +331,7 @@ graph TB
 - `{#p1-model-editing-vs-memory-store}`：让模型记住一个新事实，该改权重还是改记忆？「受控编辑」到底受什么控？
 - `{#p1-agent-plan-mode-readonly-planning-contract}`：Agent 的 Plan Mode 和直接开干有什么区别？为什么规划阶段要把工具权限收紧成只读？计划写完之后怎么交接给执行？
 - `{#p1-agent-computer-use-vs-structured-interfaces}`：Computer Use 是怎么让模型操作电脑的？什么场景该用它、什么场景该改用 API 或 DOM？本地跑和云端跑有什么差别？
+- `{#p1-agent-identity-vs-user-identity-delegation-audit}`：Agent 该用用户身份办事，还是用自己的身份办事？这两种身份混了会出什么事？
 
 ### [04. 协议生态与质量工程 (Protocols & Ecosystem)](./04.protocols-ecosystem.md)
 - `{#p0-mcp-protocol-frontend}`：Model Context Protocol (MCP) 协议在前端是如何工作的？它与传统 Function Calling 有什么区别？
@@ -374,6 +379,7 @@ graph TB
 - `{#p1-agent-eval-suite-layering-capability-regression}`：Agent 评测集怎么分层？能力评测、回归评测与安全评测各自回答什么问题？
 - `{#p1-eval-grader-integrity-anti-gaming}`：Agent 评测得分高就说明它做对了吗？怎么验证评测器本身可靠、防止被测系统钻评分空子？
 - `{#p1-agent-eval-task-spec-environment-outcome}`：一条评测任务要怎么写才可复现？Task Spec、Environment Spec、Expected Outcome 各管什么？
+- `{#p1-agent-model-vs-harness-factorial-attribution}`：你说升级模型让 Agent 变强了，怎么证明这笔收益来自模型，而不是 Harness 改动、评测口径漂移或者任务集变简单？
 
 ### [05. 端侧推理与底层运行机制 (Runtime & Internals)](./05.runtime-internals.md)
 - `{#p1-browser-webgpu-llm}`：浏览器端侧如何运行轻量大模型？WebGPU 与 Transformers.js / WebLLM 的底层推理机制是什么？
